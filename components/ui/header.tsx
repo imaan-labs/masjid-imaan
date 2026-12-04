@@ -17,10 +17,11 @@ const moreLinks = [
 ];
 
 const bottomLinks = [
-  { href: "/prayer-times", label: "Salah", icon: "prayer" },
-  { href: "/ramadan", label: "Ramadan", icon: "ramadan" },
+  { href: "/", label: "Home", icon: "home" },
   { href: "/bulletin", label: "Bulletin", icon: "bulletin" },
-  { href: "/calendar", label: "Calendar", icon: "calendar" },
+  { href: "/ramadan", label: "Ramadan", icon: "ramadan" },
+  { href: "/calendar", label: "Hilāl", icon: "calendar" },
+  { href: "/excuse-letters", label: "Letters", icon: "letters" },
 ] as const;
 
 export default function Header() {
@@ -169,13 +170,16 @@ export default function Header() {
       >
         <ul className="grid grid-cols-5">
           {bottomLinks.map((item) => {
-            const active = pathname === item.href;
+            const active =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex flex-col items-center gap-1 px-2 py-2.5 text-[11px] font-semibold ${
+                  className={`flex flex-col items-center gap-1 px-1 py-2.5 text-[11px] font-semibold ${
                     active ? "text-brand-teal" : "text-slate-600"
                   }`}
                 >
@@ -185,16 +189,6 @@ export default function Header() {
               </li>
             );
           })}
-          <li>
-            <button
-              type="button"
-              onClick={() => openGive()}
-              className="flex w-full flex-col items-center gap-1 px-2 py-2.5 text-[11px] font-semibold text-brand-teal"
-            >
-              <BarIcon name="donate" />
-              Give
-            </button>
-          </li>
         </ul>
       </nav>
     </>
@@ -204,26 +198,18 @@ export default function Header() {
 function BarIcon({
   name,
 }: {
-  name: "prayer" | "bulletin" | "calendar" | "ramadan" | "donate";
+  name: "home" | "bulletin" | "calendar" | "ramadan" | "letters";
 }) {
   const common = "h-5 w-5";
-  if (name === "prayer") {
+  if (name === "home") {
     return (
       <svg className={common} viewBox="0 0 24 24" aria-hidden="true">
-        <circle
-          cx="12"
-          cy="12"
-          r="8"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-        />
         <path
-          d="M12 8v4.5l3 2"
+          d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.8"
-          strokeLinecap="round"
+          strokeLinejoin="round"
         />
       </svg>
     );
@@ -287,11 +273,18 @@ function BarIcon({
   return (
     <svg className={common} viewBox="0 0 24 24" aria-hidden="true">
       <path
-        d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.6 12 20 12 20z"
+        d="M7 3.5h7.2L18.5 8v12.5H7z"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.8"
         strokeLinejoin="round"
+      />
+      <path
+        d="M14 3.5V8h4.5M9.5 12.5h5M9.5 16h3.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
       />
     </svg>
   );

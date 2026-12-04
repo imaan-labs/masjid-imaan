@@ -165,7 +165,6 @@ function adhanNote(
 }
 
 function prayerWindows(
-  now: Date,
   times: AdhanPrayerTimes,
   timesHanafi: AdhanPrayerTimes,
   nextFajr: Date,
@@ -184,28 +183,7 @@ function prayerWindows(
     Maghrib: `Until ${formatTime(times.isha)}`,
     Isha: `Until Midnight ${formatTime(midnight)}`,
   };
-  const t = now.getTime();
-  let label = `Current Window: Dhuhr • Ends at ${asrEnds}`;
-  if (t < times.fajr.getTime()) {
-    label = `Current Window: Isha • Next Fajr at ${formatTime(times.fajr)}`;
-  } else if (t < times.sunrise.getTime()) {
-    label = `Current Window: Fajr • Ends at ${formatTime(times.sunrise)}`;
-  } else if (t < times.dhuhr.getTime()) {
-    label = `Current Window: Dhuhr • Starts at ${formatTime(times.dhuhr)}`;
-  } else if (t < times.asr.getTime()) {
-    label = `Current Window: Dhuhr • Ends at ${asrEnds}`;
-  } else if (t < timesHanafi.asr.getTime()) {
-    label = `Current Window: Asr • Hanafi Dhuhr until ${hanafiAsr}`;
-  } else if (t < times.maghrib.getTime()) {
-    label = `Current Window: Asr • Ends at ${formatTime(times.maghrib)}`;
-  } else if (t < times.isha.getTime()) {
-    label = `Current Window: Maghrib • Ends at ${formatTime(times.isha)}`;
-  } else if (t < midnight.getTime()) {
-    label = `Current Window: Isha • Midnight at ${formatTime(midnight)}`;
-  } else {
-    label = `Current Window: Isha • Next Fajr at ${formatTime(nextFajr)}`;
-  }
-  return { until, label };
+  return { until };
 }
 
 function jumuahShifts(settings: PrayerSettings) {
@@ -284,7 +262,7 @@ export default function PrayerTimes({
     tomorrow,
     CalculationMethod.Karachi(),
   ).fajr;
-  const windows = prayerWindows(now, timesKarachi, timesHanafi, nextFajr);
+  const windows = prayerWindows(timesKarachi, timesHanafi, nextFajr);
   const sunset = timesKarachi.maghrib;
   const maghribDisplay = resolvePrayerOffset(settings.maghrib, sunset);
   const maghribAt = clockInstant(maghribDisplay.time, sunset) ?? sunset;
@@ -350,12 +328,7 @@ export default function PrayerTimes({
               Iqamah {nextPrayer.iqamah}
             </p>
           </div>
-          <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-            <p className="font-mono text-sm text-brand-gold">{countdown}</p>
-            <p className="text-right text-[11px] leading-tight text-slate-300">
-              {windows.label}
-            </p>
-          </div>
+          <p className="mt-1 font-mono text-sm text-brand-gold">{countdown}</p>
         </div>
 
         <div className={`mt-3 ${compact ? "" : "md:hidden"}`}>
@@ -385,10 +358,23 @@ export default function PrayerTimes({
                   {row.name}
                 </span>
                 <span className="text-xs font-medium leading-4 text-slate-300">
-                  {adhanNote(row.name, timesKarachi, times15, timesHanafi)}
+                  {adhanNote(row.name, timesKarachi, times15, timesHanafi)
+                    .split(" | ")
+                    .map((part) => (
+                      <span key={part} className="block whitespace-nowrap">
+                        {part}
+                      </span>
+                    ))}
                 </span>
                 <span className="text-[11px] leading-tight text-slate-400">
-                  {windows.until[row.name] ?? ""}
+                  {(windows.until[row.name] ?? "")
+                    .replace(/^Until\s+/, "")
+                    .split(" / ")
+                    .map((part) => (
+                      <span key={part} className="block whitespace-nowrap">
+                        {part}
+                      </span>
+                    ))}
                 </span>
                 <span className="text-right text-base font-bold text-white">
                   {row.iqamah}
