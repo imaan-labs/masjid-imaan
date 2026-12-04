@@ -5,6 +5,7 @@ import {
   Illumination,
   MoonPhase,
   Observer,
+  SearchMoonPhase,
   SearchRiseSet,
 } from "astronomy-engine";
 import { MELISSA as SITE } from "@/src/lib/melissa";
@@ -32,6 +33,7 @@ export type VisibilityRating =
 export type MoonSummary = {
   phaseName: string;
   illuminationPercent: number;
+  ageDays: number;
 };
 
 export type HilalProspect = {
@@ -60,13 +62,33 @@ export function phaseName(angle: number) {
 
 export function moonSummary(date: Date): MoonSummary {
   const illumination = Illumination(Body.Moon, date).phase_fraction * 100;
+  const prevNewMoon = SearchMoonPhase(0, date, -32);
+  const rawAge = prevNewMoon
+    ? Math.max(0, (date.getTime() - prevNewMoon.date.getTime()) / 86_400_000)
+    : 0;
   return {
     phaseName: phaseName(MoonPhase(date)),
     illuminationPercent:
       illumination < 10
         ? Math.round(illumination * 10) / 10
         : Math.round(illumination),
+    ageDays: Math.round(rawAge * 10) / 10,
   };
+}
+
+export function monthExpectation(year: number, month: number): string | null {
+  const prospect = hilalProspect(year, month);
+  if (!prospect) return null;
+  if (prospect.rating === "Not Visible") {
+    return "Expected 30-Day Month (Hilāl Not Visible)";
+  }
+  if (prospect.rating === "Easily Visible") {
+    return "Expected 29-Day Month (Hilāl Easily Visible)";
+  }
+  if (prospect.rating === "Visible Under Clear Skies") {
+    return "Expected 29-Day Month (Hilāl Visible)";
+  }
+  return "Possible 29/30-Day Month (Hilāl Difficult)";
 }
 
 export function visibilityRating(

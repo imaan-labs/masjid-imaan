@@ -12,7 +12,7 @@ import { MoonPhase } from "astronomy-engine";
 import { resolveIqamahRows } from "@/src/lib/iqamahTime";
 import { MELISSA } from "@/src/lib/melissa";
 import { hijriFromDate, hijriLabel } from "@/src/lib/lunar/calendarData";
-import { moonSummary } from "@/src/lib/lunar/hilalWatch";
+import { monthExpectation, moonSummary } from "@/src/lib/lunar/hilalWatch";
 import {
   CAMPAIGN_ZEFFY_URL,
   GENERAL_ZEFFY_URL,
@@ -75,7 +75,9 @@ type LunarSnapshot = {
   hijri: string;
   phaseName: string;
   illuminationPercent: number;
+  ageDays: number;
   phaseAngle: number;
+  expectation: string | null;
 };
 
 function formatTime(date: Date) {
@@ -175,12 +177,10 @@ function countdownClock(now: Date, targetSortKey: number) {
 }
 
 function prayerWindows(
-  now: Date,
   times: AdhanPrayerTimes,
   timesHanafi: AdhanPrayerTimes,
   nextFajr: Date,
 ) {
-  const sunrise = times.sunrise;
   const midnight = new Date(
     times.maghrib.getTime() + (nextFajr.getTime() - times.maghrib.getTime()) / 2,
   );
@@ -192,38 +192,7 @@ function prayerWindows(
     Maghrib: formatTime(times.isha),
     Isha: `Midnight ${formatTime(midnight)}`,
   };
-  const t = now.getTime();
-  let lead = "Window: Dhuhr • Ends";
-  let timesLabel = [standardAsr, hanafiAsr];
-  if (t < times.fajr.getTime()) {
-    lead = "Window: Isha • Next Fajr";
-    timesLabel = [formatTime(times.fajr)];
-  } else if (t < sunrise.getTime()) {
-    lead = "Window: Fajr • Sunrise";
-    timesLabel = [formatTime(sunrise)];
-  } else if (t < times.dhuhr.getTime()) {
-    lead = "Window: Dhuhr • Starts";
-    timesLabel = [formatTime(times.dhuhr)];
-  } else if (t < times.asr.getTime()) {
-    lead = "Window: Dhuhr • Ends";
-    timesLabel = [standardAsr, hanafiAsr];
-  } else if (t < timesHanafi.asr.getTime()) {
-    lead = "Window: Asr • Hanafi Dhuhr until";
-    timesLabel = [hanafiAsr];
-  } else if (t < times.maghrib.getTime()) {
-    lead = "Window: Asr • Ends";
-    timesLabel = [formatTime(times.maghrib)];
-  } else if (t < times.isha.getTime()) {
-    lead = "Window: Maghrib • Ends";
-    timesLabel = [formatTime(times.isha)];
-  } else if (t < midnight.getTime()) {
-    lead = "Window: Isha • Midnight";
-    timesLabel = [formatTime(midnight)];
-  } else {
-    lead = "Window: Isha • Next Fajr";
-    timesLabel = [formatTime(nextFajr)];
-  }
-  return { sunrise: formatTime(sunrise), until, lead, timesLabel };
+  return { sunrise: formatTime(times.sunrise), until };
 }
 
 function adhanNote(
@@ -358,8 +327,8 @@ function CampaignMeter({ campaign }: { campaign: CampaignProgress }) {
   const pct = Math.min(100, Math.round((raised / campaign.goalAmount) * 100));
   const remaining = Math.max(0, campaign.goalAmount - raised);
   return (
-    <div className="mt-1.5">
-      <div className="mb-1 flex justify-between gap-3 text-[10px] font-semibold text-slate-700">
+    <div className="mt-[clamp(0.25rem,0.9vh,0.75rem)]">
+      <div className="mb-1.5 flex justify-between gap-3 text-[clamp(0.65rem,0.9vh,0.85rem)] font-semibold text-slate-700">
         <p>
           {campaignMoney(raised)} raised of {campaignMoney(campaign.goalAmount)}{" "}
           ({pct}% funded)
@@ -367,7 +336,7 @@ function CampaignMeter({ campaign }: { campaign: CampaignProgress }) {
         <p className="shrink-0">{campaignMoney(remaining)} remaining</p>
       </div>
       <div
-        className="h-2.5 overflow-hidden rounded-full bg-slate-200"
+        className="h-[clamp(0.625rem,1.6vh,1.25rem)] overflow-hidden rounded-full bg-slate-200"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={100}
@@ -416,7 +385,7 @@ function QrTile({ value, label }: { value: string; label: string }) {
   return (
     <div className="min-w-0">
       <div
-        className="mx-auto block aspect-square w-full max-w-[112px] rounded-xl border border-slate-200/90 bg-slate-50 p-1.5 sm:max-w-[126px] [&_svg]:block [&_svg]:h-full [&_svg]:w-full"
+        className="mx-auto block aspect-square w-full max-w-[clamp(76px,12vh,138px)] rounded-xl border border-slate-200/90 bg-slate-50 p-1.5 [&_svg]:block [&_svg]:h-full [&_svg]:w-full"
         dangerouslySetInnerHTML={markup ? { __html: markup } : undefined}
         role="img"
         aria-label={label}
@@ -565,13 +534,16 @@ export default function KioskDisplay() {
     const key = now.toLocaleDateString("en-CA", { timeZone: TIME_ZONE });
     setLunar((current) => {
       if (current?.key === key) return current;
+      const hijriDate = hijriFromDate(now);
       const moon = moonSummary(now);
       return {
         key,
-        hijri: hijriLabel(hijriFromDate(now)),
+        hijri: hijriLabel(hijriDate),
         phaseName: moon.phaseName,
         illuminationPercent: moon.illuminationPercent,
+        ageDays: moon.ageDays,
         phaseAngle: MoonPhase(now),
+        expectation: monthExpectation(hijriDate.year, hijriDate.month),
       };
     });
   }, [now]);
@@ -607,14 +579,11 @@ export default function KioskDisplay() {
       adhan: string;
       iqamah: string;
       detail: string;
-      detailKind: "sunrise" | "until" | "";
     }[];
     shifts: { shift: string; lecture: string; salah: string }[];
     nextName: string;
     nextIqamah: string;
     countdown: string;
-    windowLead: string;
-    windowTimes: string[];
     dateLabel: string;
   } | null = null;
 
@@ -646,7 +615,7 @@ export default function KioskDisplay() {
       tomorrow,
       CalculationMethod.Karachi(),
     ).fajr;
-    const windows = prayerWindows(now, times, timesHanafi, nextFajr);
+    const windows = prayerWindows(times, timesHanafi, nextFajr);
     const sunset = times.maghrib;
     const maghribDisplay = resolvePrayerOffset(schedule.maghrib, sunset);
     const maghribAt = clockInstant(maghribDisplay.time, sunset) ?? sunset;
@@ -677,16 +646,13 @@ export default function KioskDisplay() {
       if (row.name === "Isha" && ishaDisplay.time) iqamah = ishaDisplay.time;
       if (row.name === "Taraweeh" && taraweehDisplay.time)
         iqamah = taraweehDisplay.time;
-      const detailKind: "sunrise" | "until" | "" =
-        row.name === "Fajr" ? "sunrise" : windows.until[row.name] ? "until" : "";
       return {
         name: row.name,
         adhan: adhanNote(row.name, times, times15, timesHanafi),
         detail:
           row.name === "Fajr"
-            ? `Sunrise (Ends): ${windows.sunrise}`
+            ? `Sunrise ${windows.sunrise}`
             : (windows.until[row.name] ?? ""),
-        detailKind,
         iqamah,
         sortKey: row.sortKey,
         minutes: row.minutes,
@@ -697,12 +663,11 @@ export default function KioskDisplay() {
     const nextPrayer = upcoming ?? rows[0];
     const target = upcoming ? nextPrayer.sortKey : nextPrayer.minutes + 24 * 60;
     board = {
-      rows: rows.map(({ name, adhan, iqamah, detail, detailKind }) => ({
+      rows: rows.map(({ name, adhan, iqamah, detail }) => ({
         name,
         adhan,
         iqamah,
         detail,
-        detailKind,
       })),
       shifts: [
         {
@@ -719,8 +684,6 @@ export default function KioskDisplay() {
       nextName: nextPrayer?.name ?? "Fajr",
       nextIqamah: nextPrayer?.iqamah ?? "",
       countdown: countdownClock(now, target),
-      windowLead: windows.lead,
-      windowTimes: windows.timesLabel,
       dateLabel: now.toLocaleDateString("en-US", {
         timeZone: TIME_ZONE,
         weekday: "long",
@@ -738,37 +701,32 @@ export default function KioskDisplay() {
       onDragStart={(event) => event.preventDefault()}
       style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none" }}
     >
-      <div className="grid h-full min-h-0 grid-cols-12 grid-rows-[minmax(0,1fr)] gap-4 p-4">
-        <div className="col-span-5 flex h-full min-h-0 flex-col gap-2.5">
+      <div className="grid h-full min-h-0 grid-cols-[45fr_55fr] grid-rows-[minmax(0,1fr)] gap-[clamp(0.65rem,1.2vw,1.25rem)] p-[clamp(0.65rem,1.2vw,1.25rem)]">
+        <div className="flex h-full min-h-0 flex-col gap-[clamp(0.45rem,0.9vh,0.75rem)]">
           <KioskCard
             label="Prayer and Jumu'ah schedule"
             tone="dark"
-            className="rounded-3xl bg-slate-950/95 p-3.5 text-white shadow-lg"
+            className="rounded-3xl bg-slate-950/95 p-[clamp(0.65rem,1.1vh,1rem)] text-white shadow-lg"
           >
-            <div className="rounded-2xl border border-slate-800/80 bg-slate-900/80 px-3.5 py-2.5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#D4A373]">
-                Next Prayer
-              </p>
-              <div className="mt-0.5 flex items-start justify-between gap-3">
-                <div className="flex min-w-0 items-baseline gap-2.5">
-                  <p className="text-xl font-extrabold tabular-nums leading-none text-white">
+            <div className="rounded-2xl border border-slate-800/80 bg-slate-900/80 px-3.5 py-[clamp(0.4rem,0.8vh,0.7rem)]">
+              <div className="flex min-w-0 items-baseline justify-between gap-3">
+                <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                  <p className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-[#D4A373]">
+                    Next Prayer
+                  </p>
+                  <p className="text-[clamp(1rem,1.3vw,1.5rem)] font-extrabold tabular-nums leading-none text-white">
                     {board?.nextName ?? "Loading today's prayers…"}
                   </p>
                   {board ? (
-                    <p className="text-xl font-extrabold tabular-nums leading-none text-[#D4A373]">
+                    <p className="text-[clamp(1rem,1.3vw,1.5rem)] font-extrabold tabular-nums leading-none text-[#D4A373]">
                       {board.countdown}
                     </p>
                   ) : null}
                 </div>
                 {board ? (
-                  <div className="max-w-[16rem] shrink-0 text-right">
-                    <p className="text-xl font-extrabold tabular-nums leading-none text-white">
-                      Iqamah {board.nextIqamah}
-                    </p>
-                    <p className="mt-0.5 text-[11px] leading-tight text-slate-300">
-                      {board.windowLead} {board.windowTimes.join(" / ")}
-                    </p>
-                  </div>
+                  <p className="shrink-0 text-[clamp(1rem,1.3vw,1.5rem)] font-extrabold tabular-nums leading-none text-white">
+                    Iqamah {board.nextIqamah}
+                  </p>
                 ) : null}
               </div>
             </div>
@@ -777,7 +735,7 @@ export default function KioskDisplay() {
                 {schedule.specialAnnouncement}
               </p>
             ) : null}
-            <p className="mb-0.5 mt-2 text-[11px] font-bold uppercase tracking-wider text-slate-300">
+            <p className="mb-0.5 mt-2 text-[11px] font-bold uppercase tracking-wider text-slate-300 [@media(max-height:760px)]:mt-1 [@media(max-height:760px)]:text-[9px]">
               Today&apos;s Prayer &amp; Iqamah
             </p>
             <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,0.9fr)] border-b border-white/10 px-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300">
@@ -788,51 +746,47 @@ export default function KioskDisplay() {
             </div>
             {(board?.rows ?? []).map((row) => {
               const current = row.name === board?.nextName;
-              const until =
-                row.detailKind === "sunrise"
-                  ? row.detail
-                  : row.detail
-                    ? `Until ${row.detail}`
-                    : "";
               return (
                 <div
                   key={row.name}
-                  className={`my-0 grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,0.9fr)] items-center border-b border-slate-800/80 px-2.5 py-1.5 ${current ? "rounded-lg bg-slate-800/70" : ""}`}
+                  className={`my-0 grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,0.9fr)] items-center border-b border-slate-800/80 px-2.5 py-[clamp(0.2rem,0.55vh,0.5rem)] ${current ? "rounded-lg bg-slate-800/70" : ""}`}
                 >
                   <span
-                    className={`text-base font-bold ${current ? "text-[#D4A373]" : "text-white"}`}
+                    className={`text-[clamp(0.875rem,1.05vw,1.15rem)] font-bold ${current ? "text-[#D4A373]" : "text-white"}`}
                   >
                     {row.name}
                   </span>
-                  <span className="text-sm font-medium leading-tight text-slate-300">
-                    {row.adhan}
+                  <span className="text-[clamp(0.75rem,0.9vw,0.95rem)] font-medium leading-tight text-slate-300">
+                    {row.adhan.split(" | ").map((part) => (
+                      <span key={part} className="block whitespace-nowrap">
+                        {part}
+                      </span>
+                    ))}
                   </span>
-                  <span className="text-[11px] leading-tight text-slate-400">
-                    {until}
+                  <span className="whitespace-nowrap text-[clamp(0.65rem,0.75vw,0.8rem)] leading-tight text-slate-400">
+                    {row.detail}
                   </span>
-                  <span className="text-right text-base font-bold tabular-nums text-white">
+                  <span className="text-right text-[clamp(0.875rem,1.05vw,1.15rem)] font-bold tabular-nums text-white">
                     {row.iqamah}
                   </span>
                 </div>
               );
             })}
-            <div className="mt-2 grid grid-cols-2 gap-2.5">
+            <div className="mt-2 flex flex-col gap-1.5">
               {(board?.shifts ?? []).map((shift) => (
                 <div
                   key={shift.shift}
-                  className="rounded-2xl border border-slate-800/80 bg-slate-900/80 p-2.5"
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-slate-800/80 bg-slate-900/80 px-3 py-[clamp(0.25rem,0.55vh,0.5rem)]"
                 >
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#D4A373]">
+                  <p className="whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-[#D4A373]">
                     {shift.shift}
                   </p>
-                  <div className="mt-0.5 flex flex-wrap items-baseline justify-between gap-2 text-xs sm:text-sm">
-                    <p className="whitespace-nowrap font-bold text-white">
-                      Lecture: {shift.lecture}
-                    </p>
-                    <p className="whitespace-nowrap font-semibold text-slate-300">
-                      Salah: {shift.salah}
-                    </p>
-                  </div>
+                  <p className="whitespace-nowrap text-[clamp(0.75rem,0.9vw,0.95rem)] font-bold text-white">
+                    Lecture: {shift.lecture}
+                  </p>
+                  <p className="whitespace-nowrap text-[clamp(0.75rem,0.9vw,0.95rem)] font-semibold text-slate-300">
+                    Salah: {shift.salah}
+                  </p>
                 </div>
               ))}
             </div>
@@ -840,19 +794,19 @@ export default function KioskDisplay() {
 
           <KioskCard
             label="Ways to give"
-            className="flex min-h-0 grow flex-col rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm"
+            className="flex min-h-0 grow flex-col rounded-2xl border border-slate-200/80 bg-white p-[clamp(0.65rem,1.1vh,1.1rem)] shadow-sm"
           >
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#2E6575]">
               Ways to Give
             </p>
-            <div className="mt-2 flex min-h-0 flex-1 flex-col justify-between">
+            <div className="mt-1.5 flex min-h-0 flex-1 flex-col justify-between gap-1.5">
               <div className="flex min-h-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center">
                 <div className="grid min-w-0 flex-1 grid-cols-3 items-center gap-2.5">
                   <QrTile value={GENERAL_ZEFFY_URL} label="Zeffy • Ops" />
                   <QrTile value={zeffyUrl} label="Zeffy • Property" />
                   <QrTile value={DONORBOX_URL} label="Donorbox" />
                 </div>
-                <div className="flex w-full shrink-0 flex-col gap-2 sm:w-[215px] xl:w-[235px]">
+                <div className="flex w-full shrink-0 flex-col gap-2 sm:w-[clamp(185px,16vw,250px)]">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-[#2E6575]">
                     Zelle
                   </p>
@@ -864,7 +818,7 @@ export default function KioskDisplay() {
                       <p className="text-[9px] font-bold uppercase tracking-wider text-[#2E6575]">
                         {card.label}
                       </p>
-                      <p className="mt-0.5 break-words text-[11px] font-bold leading-snug text-slate-900">
+                      <p className="mt-0.5 break-words text-[clamp(0.65rem,0.78vw,0.8rem)] font-bold leading-snug text-slate-900">
                         {card.email}
                       </p>
                     </div>
@@ -872,23 +826,23 @@ export default function KioskDisplay() {
                 </div>
               </div>
               {campaign ? (
-                <div className="mt-2 border-t border-slate-200/80 pt-2">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-red-600 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-white">
+                <div className="mt-[clamp(0.4rem,1.2vh,1rem)] shrink-0 border-t border-slate-200/80 pt-[clamp(0.4rem,1.2vh,1rem)]">
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-600 px-2.5 py-0.5 text-[clamp(0.56rem,0.75vh,0.7rem)] font-extrabold uppercase tracking-wider text-white">
                       <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
                       Urgent Appeal
                     </span>
+                    <p className="min-w-0 flex-1 truncate text-[clamp(0.75rem,1.1vh,1rem)] font-extrabold text-slate-900">
+                      {campaign.title}
+                    </p>
                     {campaign.deadline ? (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                      <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[clamp(0.62rem,0.8vh,0.75rem)] font-bold text-amber-900">
                         ⏳ {campaign.deadline}
                       </span>
                     ) : null}
                   </div>
-                  <p className="mt-1 truncate text-xs font-extrabold text-slate-900">
-                    {campaign.title}
-                  </p>
                   {campaign.description ? (
-                    <p className="mt-0.5 line-clamp-1 text-[10px] text-slate-600">
+                    <p className="mt-1 line-clamp-2 text-[clamp(0.65rem,0.9vh,0.85rem)] text-slate-600 [@media(max-height:760px)]:hidden">
                       {campaign.description}
                     </p>
                   ) : null}
@@ -903,10 +857,14 @@ export default function KioskDisplay() {
           <KioskCard
             label="Tonight's Hilāl"
             tone="dark"
-            className="flex shrink-0 items-center gap-4 rounded-3xl bg-slate-950/95 px-4 py-2.5 text-white shadow-md"
+            className="flex shrink-0 items-center gap-4 rounded-3xl bg-slate-950/95 px-4 py-[clamp(0.45rem,0.8vh,0.75rem)] text-white shadow-md"
           >
             <div className="flex shrink-0 flex-col items-center">
-              <svg viewBox="0 0 40 40" className="h-12 w-12" aria-hidden="true">
+              <svg
+                viewBox="0 0 40 40"
+                className="h-[clamp(2.25rem,4.5vh,3.25rem)] w-[clamp(2.25rem,4.5vh,3.25rem)]"
+                aria-hidden="true"
+              >
                 <circle cx="20" cy="20" r="16" className="fill-brand-teal" />
                 <path
                   d={moonLitPath(lunar?.phaseAngle ?? 0)}
@@ -921,25 +879,38 @@ export default function KioskDisplay() {
                   strokeWidth="1"
                 />
               </svg>
-              <p className="mt-0.5 text-[11px] font-semibold tabular-nums text-brand-gold">
-                {lunar ? `${lunar.illuminationPercent}%` : "—"}
-              </p>
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-bold uppercase tracking-wider text-[#D4A373]">
                 Tonight&apos;s Hilāl
               </p>
-              <p className="mt-0.5 truncate font-heading text-base font-extrabold text-white">
-                {lunar?.phaseName ?? "Reading the moon…"}
+              <p className="mt-0.5 truncate font-heading text-[clamp(0.9rem,1.05vw,1.15rem)] font-extrabold text-white">
+                {lunar ? (
+                  <>
+                    {lunar.phaseName}
+                    <span className="font-sans text-[clamp(0.7rem,0.85vw,0.875rem)] font-semibold text-slate-300">
+                      {" "}
+                      · {lunar.illuminationPercent}% illuminated · Moon age{" "}
+                      {lunar.ageDays}d
+                    </span>
+                  </>
+                ) : (
+                  "Reading the moon…"
+                )}
               </p>
+              {lunar?.expectation ? (
+                <p className="mt-0.5 truncate text-[11px] font-medium text-slate-300">
+                  {lunar.expectation}
+                </p>
+              ) : null}
             </div>
           </KioskCard>
         </div>
 
-        <div className="col-span-7 flex h-full min-h-0 flex-col gap-3">
+        <div className="flex h-full min-h-0 flex-col gap-[clamp(0.5rem,1vh,0.85rem)]">
           <KioskCard
             label="Clock and date"
-            className="shrink-0 rounded-3xl bg-white px-5 py-3.5 shadow-sm"
+            className="shrink-0 rounded-3xl bg-white px-5 py-[clamp(0.6rem,1.1vh,1rem)] shadow-sm"
           >
             <div className="flex items-center justify-between gap-4">
               <div
@@ -956,24 +927,26 @@ export default function KioskDisplay() {
                   src="/images/logo.png"
                   alt=""
                   draggable={false}
-                  className="h-14 w-auto"
+                  className="h-[clamp(2.5rem,4.8vh,3.75rem)] w-auto"
                 />
                 <div className="min-w-0">
-                  <p className="truncate font-heading text-lg font-extrabold tracking-tight text-slate-900">
+                  <p className="truncate font-heading text-[clamp(0.95rem,1.15vw,1.25rem)] font-extrabold tracking-tight text-slate-900">
                     Imaan Masjid
                   </p>
-                  <p className="text-xs font-medium text-slate-600">Melissa, TX</p>
+                  <p className="text-[clamp(0.7rem,0.8vw,0.85rem)] font-medium text-slate-600">
+                    Melissa, TX
+                  </p>
                 </div>
               </div>
               <div className="min-w-0 text-center">
-                <p className="text-xs font-medium text-slate-600">
+                <p className="text-[clamp(0.7rem,0.85vw,0.9rem)] font-medium text-slate-600">
                   {board?.dateLabel ?? "Loading the date…"}
                 </p>
-                <p className="mt-0.5 text-xs font-medium text-slate-600">
+                <p className="mt-0.5 text-[clamp(0.7rem,0.85vw,0.9rem)] font-medium text-slate-600">
                   {lunar?.hijri ?? "Loading the Hijri date…"}
                 </p>
               </div>
-              <p className="shrink-0 font-heading text-4xl font-extrabold tabular-nums leading-none text-slate-900">
+              <p className="shrink-0 font-heading text-[clamp(1.75rem,2.4vw,2.75rem)] font-extrabold tabular-nums leading-none text-slate-900">
                 {now ? formatClock(now) : "--:--:-- --"}
               </p>
             </div>
@@ -1122,15 +1095,13 @@ function FlyerStage({
       onSwipe={onSwipe}
       className="relative flex h-full min-h-0 flex-col justify-between overflow-hidden rounded-3xl bg-white p-5 shadow-sm"
     >
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="inline-flex rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-700">
-            {categoryLabel(flyer.category)}
-          </p>
-          <p className="mt-2 truncate font-heading text-xl font-extrabold tracking-tight text-slate-900">
-            {flyer.title}
-          </p>
-        </div>
+      <div className="mb-3 flex min-w-0 items-center gap-3">
+        <p className="min-w-0 flex-1 truncate font-heading text-xl font-extrabold tracking-tight text-slate-900">
+          {flyer.title}
+        </p>
+        <p className="shrink-0 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-700">
+          {categoryLabel(flyer.category)}
+        </p>
         <p className="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold tabular-nums text-slate-600">
           {index + 1} / {count}
         </p>

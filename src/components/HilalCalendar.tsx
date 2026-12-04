@@ -10,7 +10,11 @@ import {
   shiftMonth,
   type HijriDate,
 } from "@/src/lib/lunar/calendarData";
-import { hilalProspect, moonSummary } from "@/src/lib/lunar/hilalWatch";
+import {
+  hilalProspect,
+  monthExpectation,
+  moonSummary,
+} from "@/src/lib/lunar/hilalWatch";
 
 export default function HilalCalendar() {
   const [now, setNow] = useState<Date | null>(null);
@@ -35,6 +39,8 @@ export default function HilalCalendar() {
   const moon = moonSummary(now);
   const upcoming = nextNotable(now);
   const sighting = hilalProspect(cursor.year, cursor.month);
+  const currentExpectation = monthExpectation(today.year, today.month);
+  const cursorExpectation = monthExpectation(cursor.year, cursor.month);
   const onCurrentMonth =
     cursor.year === today.year && cursor.month === today.month;
 
@@ -66,9 +72,15 @@ export default function HilalCalendar() {
             Tonight
           </p>
           <h2 className="mt-2 text-2xl font-semibold">
-            {moon.phaseName} · {moon.illuminationPercent}% Illuminated
+            {moon.phaseName} · {moon.illuminationPercent}% Illuminated · Moon age{" "}
+            {moon.ageDays}d
           </h2>
-          <p className="mt-3 text-sm leading-6 text-emerald-50">
+          {currentExpectation ? (
+            <p className="mt-2 text-sm font-medium text-amber-100">
+              {currentExpectation}
+            </p>
+          ) : null}
+          <p className="mt-2 text-sm leading-6 text-emerald-50">
             Computed for 33.2859° N, 96.5728° W.
           </p>
         </article>
@@ -183,7 +195,7 @@ export default function HilalCalendar() {
             Hilāl sighting · 29th evening
           </p>
           <h2 className="mt-2 text-2xl font-semibold text-slate-900">
-            {sighting.rating}
+            {cursorExpectation ?? sighting.rating}
           </h2>
           <p className="mt-1 text-sm text-slate-700">
             {sighting.hijriLabel} · {sighting.gregorianLabel}

@@ -9,13 +9,15 @@ import {
   nextSunnahFast,
   type UpcomingDate,
 } from "@/src/lib/lunar/calendarData";
-import { moonSummary } from "@/src/lib/lunar/hilalWatch";
+import { monthExpectation, moonSummary } from "@/src/lib/lunar/hilalWatch";
 
 type Snapshot = {
   hijri: string;
   phaseName: string;
   illuminationPercent: number;
+  ageDays: number;
   phaseAngle: number;
+  expectation: string | null;
   fastChip: string;
 };
 
@@ -78,12 +80,15 @@ export default function HilalQuickCard() {
 
   useEffect(() => {
     const now = new Date();
+    const hijriDate = hijriFromDate(now);
     const moon = moonSummary(now);
     setSnapshot({
-      hijri: hijriLabel(hijriFromDate(now)),
+      hijri: hijriLabel(hijriDate),
       phaseName: moon.phaseName,
       illuminationPercent: moon.illuminationPercent,
+      ageDays: moon.ageDays,
       phaseAngle: MoonPhase(now),
+      expectation: monthExpectation(hijriDate.year, hijriDate.month),
       fastChip: fastChip(nextSunnahFast(now)),
     });
   }, []);
@@ -93,12 +98,9 @@ export default function HilalQuickCard() {
       aria-label="Tonight's Hilāl"
       className="rounded-3xl border border-slate-800 bg-slate-950/95 p-5 text-white shadow-2xl backdrop-blur-xl"
     >
-      <div className="flex items-center gap-4">
+      <div className="flex items-start gap-4">
         <div className="flex shrink-0 flex-col items-center">
           <MoonDisc phaseAngle={snapshot?.phaseAngle ?? 0} />
-          <p className="mt-1 text-[11px] font-semibold text-brand-gold">
-            {snapshot ? `${snapshot.illuminationPercent}%` : "—"}
-          </p>
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-gold">
@@ -109,16 +111,24 @@ export default function HilalQuickCard() {
           </p>
           {snapshot ? (
             <p className="mt-0.5 text-xs text-slate-300">
-              {snapshot.phaseName}
+              {snapshot.phaseName} · {snapshot.illuminationPercent}% illuminated · Moon age{" "}
+              {snapshot.ageDays}d
             </p>
           ) : null}
-          <p className="mt-2 inline-flex rounded-full bg-brand-gold/15 px-2.5 py-1 text-[11px] font-semibold leading-4 text-brand-gold">
-            {snapshot?.fastChip ?? "Loading the next Sunnah fast…"}
-          </p>
+          {snapshot?.expectation ? (
+            <p className="mt-0.5 text-[11px] font-medium text-slate-300">
+              {snapshot.expectation}
+            </p>
+          ) : null}
         </div>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <p className="inline-flex rounded-full bg-brand-gold/15 px-2.5 py-1 text-[11px] font-semibold leading-4 text-brand-gold">
+          {snapshot?.fastChip ?? "Loading the next Sunnah fast…"}
+        </p>
         <Link
           href="/calendar"
-          className="inline-flex shrink-0 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-slate-900 shadow-sm transition hover:bg-slate-100"
+          className="ml-auto inline-flex shrink-0 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-slate-900 shadow-sm transition hover:bg-slate-100"
         >
           Full Hilāl Calendar →
         </Link>
