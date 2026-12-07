@@ -47,6 +47,7 @@ const KIOSK_CAMPAIGN_QUERY = `*[_type == "campaign" && !(_id in path("drafts.**"
 }`;
 const REFRESH_MS = 300_000;
 const SLIDE_MS = 60_000;
+const RELOAD_CHECK_MS = 15_000;
 const SWIPE_PX = 40;
 const EXIT_TAPS = 5;
 const EXIT_WINDOW_MS = 3_000;
@@ -430,6 +431,32 @@ export default function KioskDisplay() {
     const update = () => setNow(new Date());
     update();
     const timer = window.setInterval(update, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const checkScheduledReload = () => {
+      const clock = chicagoClock(new Date());
+      if (clock.minute !== 0) return;
+      if (clock.hour !== 0 && clock.hour !== 12) return;
+
+      const day = new Date().toLocaleDateString("en-CA", {
+        timeZone: TIME_ZONE,
+      });
+      const period = clock.hour === 0 ? "AM" : "PM";
+      const key = `kiosk-scheduled-reload:${day}-${period}`;
+      try {
+        if (sessionStorage.getItem(key) === "1") return;
+        sessionStorage.setItem(key, "1");
+      } catch {
+        // Avoid a reload loop if sessionStorage is unavailable.
+        return;
+      }
+      window.location.reload();
+    };
+
+    checkScheduledReload();
+    const timer = window.setInterval(checkScheduledReload, RELOAD_CHECK_MS);
     return () => window.clearInterval(timer);
   }, []);
 
