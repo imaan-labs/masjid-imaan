@@ -50,7 +50,9 @@ export type HilalProspect = {
 
 export function phaseName(angle: number) {
   const normalized = ((angle % 360) + 360) % 360;
-  if (normalized < 22.5 || normalized >= 337.5) return "New Moon";
+  // Keep New Moon near conjunction (~±11°). The old ±22.5° band labeled
+  // late waning crescents (e.g. day 26–28) as New Moon.
+  if (normalized < 11.25 || normalized >= 348.75) return "New Moon";
   if (normalized < 67.5) return "Waxing Crescent";
   if (normalized < 112.5) return "First Quarter";
   if (normalized < 157.5) return "Waxing Gibbous";

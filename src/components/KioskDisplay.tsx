@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type SyntheticEvent,
+} from "react";
 import QRCode from "qrcode";
 import {
   CalculationMethod,
@@ -1106,7 +1112,7 @@ function FlyerStage({
           {index + 1} / {count}
         </p>
       </div>
-      <div className="flex min-h-0 flex-1 items-center justify-center rounded-2xl border border-slate-200/60 bg-slate-100/70 p-3">
+      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl border border-slate-200/60 bg-slate-100/70 p-3">
         <img
           src={flyer.imageUrl}
           alt={flyer.title}
@@ -1114,31 +1120,117 @@ function FlyerStage({
           className="h-full max-h-full min-h-0 w-full rounded-xl object-contain transition-opacity duration-500"
           style={{ opacity }}
         />
+        {count > 1 ? (
+          <>
+            <FlyerEdgeControl
+              label="Previous flyer"
+              side="left"
+              onStep={() => onSwipe(-1)}
+            />
+            <FlyerEdgeControl
+              label="Next flyer"
+              side="right"
+              onStep={() => onSwipe(1)}
+            />
+          </>
+        ) : null}
       </div>
       <div className="mt-3 flex items-center gap-3">
-        <div className="h-1 flex-1 overflow-hidden rounded-full bg-slate-200">
-          <div
-            key={startedAt}
-            className="smartboard-progress h-full w-full bg-[#2E6575]"
-            style={{
-              animationDuration: count > 1 ? `${SLIDE_MS}ms` : "0ms",
-              transform: count > 1 ? undefined : "scaleX(1)",
-            }}
-          />
-        </div>
-        <div className="flex max-w-[40%] flex-wrap justify-end gap-1.5">
-          {Array.from({ length: count }, (_, dot) => (
-            <span
-              key={dot}
-              className={
-                dot === index
-                  ? "h-1.5 w-4 rounded-full bg-[#2E6575]"
-                  : "h-1.5 w-1.5 rounded-full bg-slate-200"
-              }
+        {count > 1 ? (
+          <FlyerNavButton label="Previous" onStep={() => onSwipe(-1)} />
+        ) : null}
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <div className="h-1 flex-1 overflow-hidden rounded-full bg-slate-200">
+            <div
+              key={startedAt}
+              className="smartboard-progress h-full w-full bg-[#2E6575]"
+              style={{
+                animationDuration: count > 1 ? `${SLIDE_MS}ms` : "0ms",
+                transform: count > 1 ? undefined : "scaleX(1)",
+              }}
             />
-          ))}
+          </div>
+          <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
+            {Array.from({ length: count }, (_, dot) => (
+              <span
+                key={dot}
+                className={
+                  dot === index
+                    ? "h-1.5 w-4 rounded-full bg-[#2E6575]"
+                    : "h-1.5 w-1.5 rounded-full bg-slate-200"
+                }
+              />
+            ))}
+          </div>
         </div>
+        {count > 1 ? (
+          <FlyerNavButton label="Next" onStep={() => onSwipe(1)} />
+        ) : null}
       </div>
     </KioskCard>
+  );
+}
+
+function stopCardSwipe(event: SyntheticEvent) {
+  event.stopPropagation();
+}
+
+function FlyerNavButton({
+  label,
+  onStep,
+}: {
+  label: string;
+  onStep: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      className="shrink-0 touch-manipulation rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-bold text-slate-800 transition active:scale-[0.98] active:bg-[#2E6575] active:text-white"
+      onPointerDown={stopCardSwipe}
+      onPointerUp={stopCardSwipe}
+      onClick={(event) => {
+        stopCardSwipe(event);
+        onStep();
+      }}
+    >
+      {label}
+    </button>
+  );
+}
+
+function FlyerEdgeControl({
+  label,
+  side,
+  onStep,
+}: {
+  label: string;
+  side: "left" | "right";
+  onStep: () => void;
+}) {
+  const left = side === "left";
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      className={`absolute inset-y-0 z-10 flex w-[14%] touch-manipulation items-center ${
+        left
+          ? "left-0 justify-start bg-gradient-to-r from-slate-900/12 to-transparent pl-2"
+          : "right-0 justify-end bg-gradient-to-l from-slate-900/12 to-transparent pr-2"
+      } opacity-45 transition hover:opacity-80 active:opacity-95`}
+      onPointerDown={stopCardSwipe}
+      onPointerUp={stopCardSwipe}
+      onClick={(event) => {
+        stopCardSwipe(event);
+        onStep();
+      }}
+    >
+      <span
+        aria-hidden="true"
+        className="flex h-14 w-14 items-center justify-center rounded-full bg-white/70 text-4xl font-light leading-none text-slate-700 shadow-sm"
+      >
+        {left ? "‹" : "›"}
+      </span>
+    </button>
   );
 }
