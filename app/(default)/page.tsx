@@ -32,8 +32,11 @@ export default function Home() {
             <ProgramsAndServices />
           </div>
         </div>
-        <div className="order-3 min-w-0 lg:order-none lg:col-span-7">
-          <FlyerBoard limit={2} previewOnly />
+        {/* Absolute fill on lg: match left column height without height:0 hit-testing bugs */}
+        <div className="order-3 relative z-10 min-h-[22rem] min-w-0 w-full lg:order-none lg:col-span-7 lg:min-h-0">
+          <div className="flex min-h-[22rem] w-full overflow-hidden lg:absolute lg:inset-0 lg:min-h-0">
+            <FlyerBoard previewOnly />
+          </div>
         </div>
       </section>
       <Features />

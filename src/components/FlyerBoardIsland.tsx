@@ -108,18 +108,20 @@ export default function FlyerBoardIsland({
       id={previewOnly ? "flyer-preview" : "flyer-board"}
       className={
         previewOnly
-          ? "flex w-full flex-col rounded-3xl border border-slate-200/80 bg-white p-6 text-slate-900 shadow-xl"
+          ? "flex h-auto min-h-0 w-full flex-col rounded-3xl border border-slate-200/80 bg-white p-6 text-slate-900 shadow-sm lg:h-full"
           : "scroll-mt-24 py-16 text-slate-900"
       }
     >
       <div
         className={
           previewOnly
-            ? "flex w-full flex-col"
+            ? "flex min-h-0 w-full flex-1 flex-col"
             : "mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
         }
       >
-        <div className={previewOnly ? "" : "mx-auto max-w-2xl text-center"}>
+        <div
+          className={previewOnly ? "shrink-0" : "mx-auto max-w-2xl text-center"}
+        >
           {previewOnly ? (
             <h2
               id={headingId}
@@ -210,33 +212,54 @@ export default function FlyerBoardIsland({
           <ul
             className={
               previewOnly
-                ? "mt-4 grid grid-cols-1 gap-3"
+                ? "mt-4 flex min-h-0 w-full flex-col gap-3 max-lg:[&>li:nth-child(n+3)]:hidden lg:flex-1 lg:overflow-y-auto lg:overscroll-contain"
                 : "mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
             }
           >
             {visible.map((flyer) => (
-              <li key={flyer._id}>
+              <li
+                key={flyer._id}
+                className={previewOnly ? "w-full shrink-0" : undefined}
+              >
                 <button
                   type="button"
                   onClick={() => setActiveId(flyer._id)}
-                  className={`flex h-full w-full flex-col text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${previewOnly ? "rounded-2xl" : "rounded-3xl border border-slate-200/80 bg-white shadow-sm hover:border-slate-300 hover:shadow-xl"}`}
+                  className={`flex w-full flex-col text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${previewOnly ? "rounded-2xl" : "h-full rounded-3xl border border-slate-200/80 bg-white shadow-sm hover:border-slate-300 hover:shadow-xl"}`}
                 >
-                  <span className="relative flex w-full items-center justify-center overflow-hidden rounded-2xl bg-slate-900/5 p-2">
+                  {previewOnly ? (
+                    <span className="mb-2 flex min-w-0 items-center gap-3">
+                      <span className="min-w-0 flex-1 truncate font-heading text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
+                        {flyer.title}
+                      </span>
+                      <span className="shrink-0 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                        {categoryLabel(flyer.category)}
+                      </span>
+                    </span>
+                  ) : null}
+                  <span
+                    className={`relative w-full overflow-hidden rounded-2xl bg-slate-900/5 ${previewOnly ? "aspect-auto" : "flex items-center justify-center p-2"}`}
+                  >
                     <img
                       src={flyer.imageUrl}
                       alt={flyer.title}
-                      className={`block h-auto w-full rounded-xl object-contain ${previewOnly ? "" : "max-h-[580px]"}`}
-                      loading="lazy"
+                      className={
+                        previewOnly
+                          ? "block h-auto w-full rounded-xl object-contain object-top"
+                          : "block h-auto max-h-[580px] w-full rounded-xl object-contain"
+                      }
+                      loading={previewOnly ? "eager" : "lazy"}
                     />
-                    <span className="absolute left-3 top-3 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-slate-800">
-                      {categoryLabel(flyer.category)}
+                    {previewOnly ? null : (
+                      <span className="absolute left-3 top-3 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-slate-800">
+                        {categoryLabel(flyer.category)}
+                      </span>
+                    )}
+                  </span>
+                  {previewOnly ? null : (
+                    <span className="px-4 py-4 text-lg font-semibold leading-snug text-slate-900">
+                      {flyer.title}
                     </span>
-                  </span>
-                  <span
-                    className={`font-semibold leading-snug ${previewOnly ? "px-1 py-3 text-sm text-slate-900" : "px-4 py-4 text-lg text-slate-900"}`}
-                  >
-                    {flyer.title}
-                  </span>
+                  )}
                 </button>
               </li>
             ))}
@@ -244,13 +267,13 @@ export default function FlyerBoardIsland({
         )}
 
         {previewOnly ? (
-          <div className="pt-6">
-            <Link
+          <div className="relative z-20 mt-auto flex shrink-0 flex-col justify-end border-t border-slate-200/80 pt-4">
+            <a
               href="/bulletin"
-              className="inline-flex rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800"
+              className="relative z-20 inline-flex w-fit pointer-events-auto rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800"
             >
               Browse Full Bulletin Board →
-            </Link>
+            </a>
           </div>
         ) : null}
       </div>
