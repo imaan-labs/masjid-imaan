@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useDonation } from "@/src/components/DonationModal";
 
 const primaryLinks = [
+  { href: "/", label: "Home" },
   { href: "/bulletin", label: "Bulletin" },
   { href: "/ramadan", label: "Ramadan" },
   { href: "/calendar", label: "Hilāl Calendar" },
