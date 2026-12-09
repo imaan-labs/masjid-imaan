@@ -3,6 +3,15 @@ import Link from "next/link";
 import Image from "next/image";
 import Logo from "@/public/images/logo.png";
 import { CalculationInfoButton } from "@/src/components/CalculationInfoModal";
+import {
+  AMAZON_AFFILIATE_URL,
+  CAMPAIGN_ZEFFY_URL,
+  DONORBOX_URL,
+  GENERAL_ZEFFY_URL,
+  GOFUNDME_URL,
+  LAUNCHGOOD_URL,
+} from "@/src/lib/sanity";
+
 const WHATSAPP_FORM =
   "https://docs.google.com/forms/d/1aQT8UFFkeKrnGlhWZCJ5KrTdQM1OcqaGD5ijvXumkz8";
 
@@ -46,19 +55,11 @@ export default function Footer() {
               </a>
             </div>
 
-            {/* 2nd, 3rd and 4th blocks */}
-            <div className="md:col-span-8 lg:col-span-7 grid sm:grid-cols-2 gap-8">
+            {/* Resources, Donate, Company */}
+            <div className="md:col-span-8 lg:col-span-7 grid sm:grid-cols-3 gap-8">
               <div className="text-sm">
                 <h6 className="text-emerald-200 font-medium mb-1">Resources</h6>
                 <ul>
-                  <li className="mb-1">
-                    <Link
-                      href="/#donate"
-                      className="text-emerald-50 hover:text-white"
-                    >
-                      Donate
-                    </Link>
-                  </li>
                   <li className="mb-1">
                     <Link
                       href="/prayer-times"
@@ -110,7 +111,80 @@ export default function Footer() {
                 </ul>
               </div>
 
-              {/* 4th block */}
+              <div className="text-sm">
+                <h6 className="text-emerald-200 font-medium mb-1">Donate</h6>
+                <ul>
+                  <li className="mb-1">
+                    <Link
+                      href="/#donate"
+                      className="text-emerald-50 hover:text-white"
+                    >
+                      Donate
+                    </Link>
+                  </li>
+                  <li className="mb-1">
+                    <a
+                      href={DONORBOX_URL}
+                      className="text-emerald-50 hover:text-white"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Donorbox
+                    </a>
+                  </li>
+                  <li className="mb-1">
+                    <a
+                      href={GENERAL_ZEFFY_URL}
+                      className="text-emerald-50 hover:text-white"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Zeffy · Operations
+                    </a>
+                  </li>
+                  <li className="mb-1">
+                    <a
+                      href={CAMPAIGN_ZEFFY_URL}
+                      className="text-emerald-50 hover:text-white"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Zeffy · Property
+                    </a>
+                  </li>
+                  <li className="mb-1">
+                    <a
+                      href={LAUNCHGOOD_URL}
+                      className="text-emerald-50 hover:text-white"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      LaunchGood
+                    </a>
+                  </li>
+                  <li className="mb-1">
+                    <a
+                      href={GOFUNDME_URL}
+                      className="text-emerald-50 hover:text-white"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      GoFundMe
+                    </a>
+                  </li>
+                  <li className="mb-1">
+                    <a
+                      href={AMAZON_AFFILIATE_URL}
+                      className="text-emerald-50 hover:text-white"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Amazon
+                    </a>
+                  </li>
+                </ul>
+              </div>
+
               <div className="text-sm">
                 <h6 className="text-emerald-200 font-medium mb-1">Company</h6>
                 <ul>

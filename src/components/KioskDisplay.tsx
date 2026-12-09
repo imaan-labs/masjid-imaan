@@ -21,7 +21,10 @@ import { hijriFromDate, hijriLabel } from "@/src/lib/lunar/calendarData";
 import { monthExpectation, moonSummary } from "@/src/lib/lunar/hilalWatch";
 import {
   CAMPAIGN_ZEFFY_URL,
+  DONORBOX_URL,
   GENERAL_ZEFFY_URL,
+  GOFUNDME_URL,
+  LAUNCHGOOD_URL,
   PRAYER_SETTINGS_QUERY,
   flyersQuery,
   getSanityClient,
@@ -32,8 +35,6 @@ import {
   type FlyerDocument,
   type PrayerSettings,
 } from "@/src/lib/sanity";
-
-const DONORBOX_URL = "https://donorbox.org/embed/donate-to-imaan";
 const KIOSK_CAMPAIGN_QUERY = `*[_type == "campaign" && !(_id in path("drafts.**")) && scope in ["masjid", "both"]] | order(isFeatured desc, _createdAt desc)[0]{
   _id,
   title,
@@ -67,7 +68,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 const ZELLE_CARDS = [
   { label: "Operations & Sadaqah", email: "donate@imaanmasjid.org" },
-  { label: "Building Fund", email: "helpbuild@imaanmasjid.org" },
+  { label: "Property Acquisition Fund", email: "helpbuild@imaanmasjid.org" },
 ] as const;
 
 type KioskFlyer = {
@@ -334,16 +335,9 @@ function CampaignMeter({ campaign }: { campaign: CampaignProgress }) {
   const pct = Math.min(100, Math.round((raised / campaign.goalAmount) * 100));
   const remaining = Math.max(0, campaign.goalAmount - raised);
   return (
-    <div className="mt-[clamp(0.25rem,0.9vh,0.75rem)]">
-      <div className="mb-1.5 flex justify-between gap-3 text-[clamp(0.65rem,0.9vh,0.85rem)] font-semibold text-slate-700">
-        <p>
-          {campaignMoney(raised)} raised of {campaignMoney(campaign.goalAmount)}{" "}
-          ({pct}% funded)
-        </p>
-        <p className="shrink-0">{campaignMoney(remaining)} remaining</p>
-      </div>
+    <div className="mt-[clamp(0.2rem,0.5vh,0.4rem)] flex min-w-0 items-center gap-[clamp(0.4rem,0.8vw,0.75rem)]">
       <div
-        className="h-[clamp(0.625rem,1.6vh,1.25rem)] overflow-hidden rounded-full bg-slate-200"
+        className="h-[clamp(0.3rem,0.55vh,0.45rem)] min-w-0 flex-1 overflow-hidden rounded-full bg-slate-200"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={100}
@@ -355,6 +349,13 @@ function CampaignMeter({ campaign }: { campaign: CampaignProgress }) {
           style={{ width: `${pct}%` }}
         />
       </div>
+      <p className="hidden shrink-0 whitespace-nowrap text-[clamp(0.56rem,0.75vh,0.7rem)] font-semibold text-slate-700 [@media(min-height:820px)]:inline">
+        {campaignMoney(raised)} / {campaignMoney(campaign.goalAmount)} ({pct}
+        %) · {campaignMoney(remaining)} left
+      </p>
+      <p className="shrink-0 whitespace-nowrap text-[clamp(0.56rem,0.75vh,0.7rem)] font-semibold text-slate-700 [@media(min-height:820px)]:hidden">
+        {pct}%
+      </p>
     </div>
   );
 }
@@ -392,12 +393,12 @@ function QrTile({ value, label }: { value: string; label: string }) {
   return (
     <div className="min-w-0">
       <div
-        className="mx-auto block aspect-square w-full max-w-[clamp(76px,12vh,138px)] rounded-xl border border-slate-200/90 bg-slate-50 p-1.5 [&_svg]:block [&_svg]:h-full [&_svg]:w-full"
+        className="mx-auto block aspect-square w-full max-w-[clamp(56px,min(9vh,11vw),118px)] rounded-xl border border-slate-200/90 bg-slate-50 p-[clamp(0.2rem,0.45vh,0.35rem)] [&_svg]:block [&_svg]:h-full [&_svg]:w-full"
         dangerouslySetInnerHTML={markup ? { __html: markup } : undefined}
         role="img"
         aria-label={label}
       />
-      <p className="mt-1 whitespace-nowrap text-center text-[10px] font-bold text-slate-700">
+      <p className="mt-[clamp(0.15rem,0.4vh,0.35rem)] whitespace-nowrap text-center text-[clamp(0.56rem,0.75vh,0.7rem)] font-bold leading-tight text-slate-700">
         {label}
       </p>
     </div>
@@ -827,31 +828,33 @@ export default function KioskDisplay() {
 
           <KioskCard
             label="Ways to give"
-            className="flex min-h-0 grow flex-col rounded-2xl border border-slate-200/80 bg-white p-[clamp(0.65rem,1.1vh,1.1rem)] shadow-sm"
+            className="flex min-h-0 grow flex-col rounded-2xl border border-slate-200/80 bg-white p-[clamp(0.55rem,1.2vh,1.15rem)] shadow-sm"
           >
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#2E6575]">
+            <p className="text-[clamp(0.62rem,0.85vh,0.75rem)] font-bold uppercase tracking-wider text-[#2E6575]">
               Ways to Give
             </p>
-            <div className="mt-1.5 flex min-h-0 flex-1 flex-col justify-between gap-1.5">
-              <div className="flex min-h-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center">
-                <div className="grid min-w-0 flex-1 grid-cols-3 items-center gap-2.5">
+            <div className="mt-[clamp(0.35rem,0.9vh,0.75rem)] flex min-h-0 flex-1 flex-col justify-between gap-[clamp(0.35rem,1vh,0.85rem)]">
+              <div className="flex min-h-0 flex-1 flex-col justify-center gap-[clamp(0.4rem,1.1vh,0.9rem)]">
+                <div className="grid min-w-0 grid-cols-5 items-end gap-[clamp(0.3rem,0.9vw,0.75rem)]">
                   <QrTile value={GENERAL_ZEFFY_URL} label="Zeffy • Ops" />
                   <QrTile value={zeffyUrl} label="Zeffy • Property" />
                   <QrTile value={DONORBOX_URL} label="Donorbox" />
+                  <QrTile value={LAUNCHGOOD_URL} label="LaunchGood" />
+                  <QrTile value={GOFUNDME_URL} label="GoFundMe" />
                 </div>
-                <div className="flex w-full shrink-0 flex-col gap-2 sm:w-[clamp(185px,16vw,250px)]">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#2E6575]">
+                <div className="flex min-w-0 items-stretch gap-[clamp(0.4rem,1vw,0.75rem)]">
+                  <p className="shrink-0 self-center text-[clamp(0.56rem,0.75vh,0.7rem)] font-bold uppercase tracking-wider text-[#2E6575]">
                     Zelle
                   </p>
                   {ZELLE_CARDS.map((card) => (
                     <div
                       key={card.email}
-                      className="min-w-0 rounded-xl border border-slate-200/80 bg-slate-50/90 px-3 py-2"
+                      className="min-w-0 flex-1 rounded-xl border border-slate-200/80 bg-slate-50/90 px-[clamp(0.45rem,0.9vw,0.75rem)] py-[clamp(0.25rem,0.7vh,0.5rem)]"
                     >
-                      <p className="text-[9px] font-bold uppercase tracking-wider text-[#2E6575]">
+                      <p className="text-[clamp(0.5rem,0.7vh,0.65rem)] font-bold uppercase tracking-wider text-[#2E6575]">
                         {card.label}
                       </p>
-                      <p className="mt-0.5 break-words text-[clamp(0.65rem,0.78vw,0.8rem)] font-bold leading-snug text-slate-900">
+                      <p className="mt-[clamp(0.1rem,0.3vh,0.25rem)] break-words text-[clamp(0.62rem,0.8vw,0.8rem)] font-bold leading-snug text-slate-900">
                         {card.email}
                       </p>
                     </div>
@@ -859,23 +862,23 @@ export default function KioskDisplay() {
                 </div>
               </div>
               {campaign ? (
-                <div className="mt-[clamp(0.4rem,1.2vh,1rem)] shrink-0 border-t border-slate-200/80 pt-[clamp(0.4rem,1.2vh,1rem)]">
-                  <div className="flex min-w-0 items-center gap-1.5">
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-600 px-2.5 py-0.5 text-[clamp(0.56rem,0.75vh,0.7rem)] font-extrabold uppercase tracking-wider text-white">
+                <div className="shrink-0 border-t border-slate-200/80 pt-[clamp(0.3rem,0.8vh,0.65rem)]">
+                  <div className="flex min-w-0 items-center gap-[clamp(0.3rem,0.7vw,0.55rem)]">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-600 px-2 py-0.5 text-[clamp(0.5rem,0.7vh,0.65rem)] font-extrabold uppercase tracking-wider text-white">
                       <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
-                      Urgent Appeal
+                      Urgent
                     </span>
-                    <p className="min-w-0 flex-1 truncate text-[clamp(0.75rem,1.1vh,1rem)] font-extrabold text-slate-900">
+                    <p className="min-w-0 flex-1 truncate text-[clamp(0.65rem,0.95vh,0.8rem)] font-extrabold text-slate-900">
                       {campaign.title}
                     </p>
                     {campaign.deadline ? (
-                      <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[clamp(0.62rem,0.8vh,0.75rem)] font-bold text-amber-900">
+                      <span className="hidden shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[clamp(0.5rem,0.7vh,0.65rem)] font-bold text-amber-900 [@media(min-height:760px)]:inline-flex">
                         ⏳ {campaign.deadline}
                       </span>
                     ) : null}
                   </div>
                   {campaign.description ? (
-                    <p className="mt-1 line-clamp-2 text-[clamp(0.65rem,0.9vh,0.85rem)] text-slate-600 [@media(max-height:760px)]:hidden">
+                    <p className="mt-[clamp(0.15rem,0.4vh,0.3rem)] hidden line-clamp-1 text-[clamp(0.56rem,0.75vh,0.7rem)] text-slate-600 [@media(min-height:920px)]:block">
                       {campaign.description}
                     </p>
                   ) : null}

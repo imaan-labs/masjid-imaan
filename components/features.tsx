@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { useDonation } from "@/src/components/DonationModal";
+import { GOFUNDME_URL, LAUNCHGOOD_URL } from "@/src/lib/sanity";
 
 const zelleAccounts = [
   { label: "Operations", email: "donate@imaanmasjid.org" },
-  { label: "Building Fund", email: "helpbuild@imaanmasjid.org" },
+  { label: "Property Acquisition Fund", email: "helpbuild@imaanmasjid.org" },
 ];
 
 const cardClass =
@@ -136,6 +137,49 @@ export default function Features() {
               </a>
               .
             </p>
+          </article>
+        </div>
+
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <article className={cardClass}>
+            <p className={badgeClass}>Property Campaign</p>
+            <h3 className="mt-4 text-xl font-bold tracking-tight">
+              LaunchGood
+            </h3>
+            <p className="mt-1 text-sm font-medium text-slate-500">
+              Help buy land for the masjid
+            </p>
+            <p className="mt-3 flex-1 text-sm leading-6 text-slate-600">
+              Support the Melissa land purchase campaign through LaunchGood.
+            </p>
+            <a
+              href={LAUNCHGOOD_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonClass}
+            >
+              Give on LaunchGood →
+            </a>
+          </article>
+
+          <article className={cardClass}>
+            <p className={badgeClass}>Property Campaign</p>
+            <h3 className="mt-4 text-xl font-bold tracking-tight">GoFundMe</h3>
+            <p className="mt-1 text-sm font-medium text-slate-500">
+              Community giving page
+            </p>
+            <p className="mt-3 flex-1 text-sm leading-6 text-slate-600">
+              Contribute through the GoFundMe campaign for the masjid property
+              effort.
+            </p>
+            <a
+              href={GOFUNDME_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonClass}
+            >
+              Give on GoFundMe →
+            </a>
           </article>
         </div>
 

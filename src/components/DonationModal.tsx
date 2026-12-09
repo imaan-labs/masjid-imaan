@@ -35,7 +35,7 @@ export type GiveTab = (typeof TABS)[number]["id"];
 
 const zelleAccounts = [
   { label: "Ops", email: "donate@imaanmasjid.org" },
-  { label: "Building Fund", email: "helpbuild@imaanmasjid.org" },
+  { label: "Property Acquisition Fund", email: "helpbuild@imaanmasjid.org" },
 ];
 
 type DonationContextValue = {
