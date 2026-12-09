@@ -250,13 +250,19 @@ export const CAMPAIGN_ZEFFY_URL =
 export const GENERAL_ZEFFY_URL =
   "https://www.zeffy.com/en-US/donation-form/7ee3d4a2-6e81-471d-8255-06f0d1f9be08";
 
-export const DONORBOX_URL = "https://donorbox.org/embed/donate-to-imaan";
+export const DONORBOX_URL = "https://donorbox.org/donate-to-imaan";
+
+export const DONORBOX_EMBED_URL =
+  "https://donorbox.org/embed/donate-to-imaan";
 
 export const LAUNCHGOOD_URL =
   "https://www.launchgood.com/v4/campaign/help_buying_a_land_for_masjid_in_melissa_tx";
 
 export const GOFUNDME_URL =
   "https://giving.gofundme.com/campaign/874507/landing";
+
+export const FACEBOOK_DONATE_URL =
+  "https://www.facebook.com/donate/1849137833038335";
 
 export const AMAZON_AFFILIATE_URL =
   "https://www.amazon.com/?&_encoding=UTF8&tag=imaan0bd-20&linkCode=ur2&linkId=c88e3ca8a369dd52a5e841cb314bc535&camp=1789&creative=9325";

@@ -87,6 +87,12 @@ export default function Header() {
             aria-label="Primary"
           >
             <Link
+              href="/"
+              className="rounded-xl px-3.5 py-1.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+            >
+              Home
+            </Link>
+            <Link
               href="/bulletin"
               className="rounded-xl px-3.5 py-1.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
             >

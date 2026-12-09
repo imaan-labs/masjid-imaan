@@ -332,11 +332,11 @@ export default function PrayerTimes({
         </div>
 
         <div className={`mt-3 ${compact ? "" : "md:hidden"}`}>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
+          <p className="mb-2 text-center text-xs font-semibold uppercase tracking-wider text-slate-300">
             Today&apos;s Prayer &amp; Iqamah
           </p>
           <div
-            className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.1fr)_minmax(0,0.9fr)] items-center border-b border-white/10 text-[0.7rem] font-semibold uppercase tracking-wide text-slate-300"
+            className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.1fr)_minmax(0,0.9fr)] items-center border-b border-white/10 px-2.5 text-[0.7rem] font-semibold uppercase tracking-wide text-slate-300"
             role="row"
           >
             <span className="py-1 text-left">Prayer</span>
@@ -349,7 +349,7 @@ export default function PrayerTimes({
             return (
               <div
                 key={row.name}
-                className={`my-0 grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.1fr)_minmax(0,0.9fr)] items-center border-b border-slate-800 py-1.5 ${current ? "rounded-lg bg-white/10" : ""}`}
+                className={`my-0 grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.1fr)_minmax(0,0.9fr)] items-center border-b border-slate-800/80 px-2.5 py-1.5 transition-colors duration-200 ${current ? "rounded-lg bg-slate-800/70" : ""}`}
                 role="row"
               >
                 <span
@@ -376,7 +376,7 @@ export default function PrayerTimes({
                       </span>
                     ))}
                 </span>
-                <span className="text-right text-base font-bold text-white">
+                <span className="text-right text-base font-bold tabular-nums text-white">
                   {row.iqamah}
                 </span>
               </div>

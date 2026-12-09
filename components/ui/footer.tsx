@@ -7,6 +7,7 @@ import {
   AMAZON_AFFILIATE_URL,
   CAMPAIGN_ZEFFY_URL,
   DONORBOX_URL,
+  FACEBOOK_DONATE_URL,
   GENERAL_ZEFFY_URL,
   GOFUNDME_URL,
   LAUNCHGOOD_URL,
@@ -170,6 +171,16 @@ export default function Footer() {
                       rel="noopener noreferrer"
                     >
                       GoFundMe
+                    </a>
+                  </li>
+                  <li className="mb-1">
+                    <a
+                      href={FACEBOOK_DONATE_URL}
+                      className="text-emerald-50 hover:text-white"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Facebook Donate
                     </a>
                   </li>
                   <li className="mb-1">

@@ -30,7 +30,7 @@ import {
   type PrayerSettings,
 } from "@/src/lib/sanity";
 
-const DONORBOX_URL = "https://donorbox.org/embed/donate-to-imaan";
+const DONORBOX_URL = "https://donorbox.org/donate-to-imaan";
 const REFRESH_MS = 300_000;
 const SLIDE_MS = 12_000;
 const TIME_ZONE = MELISSA.timeZone;
