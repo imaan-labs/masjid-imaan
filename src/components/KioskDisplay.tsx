@@ -818,7 +818,7 @@ export default function KioskDisplay() {
                 {schedule.specialAnnouncement}
               </p>
             ) : null}
-            <p className="mb-0.5 mt-2 text-[11px] font-bold uppercase tracking-wider text-slate-300 [@media(max-height:760px)]:mt-1 [@media(max-height:760px)]:text-[9px]">
+            <p className="mb-0.5 mt-2 text-center text-[11px] font-bold uppercase tracking-wider text-slate-300 [@media(max-height:760px)]:mt-1 [@media(max-height:760px)]:text-[9px]">
               Today&apos;s Prayer &amp; Iqamah
             </p>
             <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,0.9fr)] border-b border-white/10 px-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300">

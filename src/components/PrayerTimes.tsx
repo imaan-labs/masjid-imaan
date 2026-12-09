@@ -318,27 +318,21 @@ export default function PrayerTimes({
             {settings.specialAnnouncement}
           </p>
         ) : null}
-        <div className="rounded-2xl border border-slate-800/80 bg-slate-900/80 px-3.5 py-2.5 md:px-4 md:py-3">
-          <div className="flex min-w-0 items-baseline justify-between gap-3">
-            <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-              <p className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-brand-gold">
-                {nextIsTomorrow ? "Next prayer · Tomorrow" : "Next prayer"}
-              </p>
-              <h2 className="text-xl font-extrabold leading-none text-white md:text-2xl">
-                {nextPrayer.name}
-              </h2>
-              <p className="text-xl font-extrabold tabular-nums leading-none text-brand-gold md:text-2xl">
-                {countdown}
-              </p>
-            </div>
-            <p className="shrink-0 text-xl font-extrabold tabular-nums leading-none text-white md:text-2xl">
+        <div className="rounded-2xl border border-brand-gold/40 bg-white/10 px-3 py-2 md:px-4 md:py-3">
+          <p className="text-xs font-semibold uppercase tracking-wider text-brand-gold">
+            {nextIsTomorrow ? "Next prayer · Tomorrow" : "Next prayer"}
+          </p>
+          <div className="mt-1 flex items-baseline justify-between gap-3">
+            <h2 className="text-2xl font-bold text-white">{nextPrayer.name}</h2>
+            <p className="text-right text-base font-semibold text-slate-200">
               Iqamah {nextPrayer.iqamah}
             </p>
           </div>
+          <p className="mt-1 font-mono text-sm text-brand-gold">{countdown}</p>
         </div>
 
         <div className={`mt-3 ${compact ? "" : "md:hidden"}`}>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
+          <p className="mb-2 text-center text-xs font-semibold uppercase tracking-wider text-slate-300">
             Today&apos;s Prayer &amp; Iqamah
           </p>
           <div
