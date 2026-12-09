@@ -3,10 +3,17 @@
 import { useState } from "react";
 import { useDonation } from "@/src/components/DonationModal";
 import {
+  CAMPAIGN_ZEFFY_URL,
   FACEBOOK_DONATE_URL,
+  GENERAL_ZEFFY_URL,
   GOFUNDME_URL,
   LAUNCHGOOD_URL,
 } from "@/src/lib/sanity";
+
+const zeffyCampaigns = [
+  { label: "Operations", href: GENERAL_ZEFFY_URL },
+  { label: "Property Acquisition Fund", href: CAMPAIGN_ZEFFY_URL },
+];
 
 const zelleAccounts = [
   { label: "Operations", email: "donate@imaanmasjid.org" },
@@ -80,21 +87,37 @@ export default function Features() {
           </article>
 
           <article className={cardClass}>
-            <p className={badgeClass}>Recommended • 100% to Masjid</p>
+            <p className="w-fit rounded-full border border-brand-gold/40 bg-brand-gold/15 px-3 py-1 text-xs font-bold text-brand-gold">
+              Recommended • 100% to Masjid
+            </p>
             <h3 className="mt-4 text-xl font-bold tracking-tight">Zeffy</h3>
             <p className="mt-1 text-sm font-medium text-slate-500">
-              0% platform fee
+              0% platform fee · One-time or recurring
             </p>
             <p className="mt-3 flex-1 text-sm leading-6 text-slate-600">
-              Covers transaction fees so every cent supports operations.
+              Covers transaction fees so every cent supports the masjid. Give
+              once or set up recurring support.
             </p>
-            <button
-              type="button"
-              onClick={() => openGive("zeffy")}
-              className={buttonClass}
-            >
-              Open Zeffy Portal →
-            </button>
+            <ul className="mt-6 space-y-3">
+              {zeffyCampaigns.map((campaign) => (
+                <li
+                  key={campaign.href}
+                  className="flex flex-wrap items-center justify-between gap-2"
+                >
+                  <p className="text-sm font-semibold text-slate-900">
+                    {campaign.label}
+                  </p>
+                  <a
+                    href={campaign.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800"
+                  >
+                    Give via Zeffy →
+                  </a>
+                </li>
+              ))}
+            </ul>
           </article>
 
           <article className={cardClass}>

@@ -353,24 +353,58 @@ export default function DonationModal({
                 aria-labelledby="give-tab-zeffy"
                 className="rounded-2xl border border-slate-200/80 bg-white p-5"
               >
-                <p className="w-fit rounded-full bg-brand-teal/10 px-3 py-1 text-xs font-semibold text-brand-teal">
+                <p className="w-fit rounded-full border border-brand-gold/40 bg-brand-gold/15 px-3 py-1 text-xs font-bold text-brand-gold">
                   Recommended • 100% to Masjid
                 </p>
                 <h3 className="mt-4 text-xl font-bold text-slate-900">
                   Zeffy · 0% platform fee
                 </h3>
+                <p className="mt-1 text-sm font-medium text-slate-500">
+                  One-time or recurring
+                </p>
                 <p className="mt-3 text-sm leading-6 text-slate-600">
                   Zeffy covers the transaction fee, so every cent of your gift
-                  supports masjid operations, programs, and the property fund.
+                  reaches the masjid. Choose operations or the property
+                  campaign.
                 </p>
-                <a
-                  href={GENERAL_ZEFFY_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-6 inline-flex items-center justify-center rounded-xl bg-[#2B5865] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#234752]"
-                >
-                  Open Zeffy Portal ↗
-                </a>
+                <ul className="mt-6 space-y-3">
+                  <li className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-slate-900">
+                        Operations
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        Daily programs &amp; running costs
+                      </p>
+                    </div>
+                    <a
+                      href={GENERAL_ZEFFY_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#2B5865] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#234752]"
+                    >
+                      Give to Operations ↗
+                    </a>
+                  </li>
+                  <li className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-slate-900">
+                        Property Acquisition Fund
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        Land &amp; permanent facility campaign
+                      </p>
+                    </div>
+                    <a
+                      href={CAMPAIGN_ZEFFY_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#2B5865] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#234752]"
+                    >
+                      Give to Property ↗
+                    </a>
+                  </li>
+                </ul>
               </div>
             ) : null}
             {tab === "zelle" ? (
