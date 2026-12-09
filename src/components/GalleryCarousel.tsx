@@ -67,7 +67,7 @@ export default function GalleryCarousel() {
     <section aria-labelledby={headingId} className="scroll-mt-24">
       <div className="mx-auto w-full max-w-7xl px-4 pb-4 pt-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="max-w-2xl">
+          <div className="min-w-0 flex-1">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
               COMMUNITY MOMENTS
             </p>
@@ -75,13 +75,10 @@ export default function GalleryCarousel() {
               id={headingId}
               className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl"
             >
-              Life at Imaan Masjid
+              Muslim Community in Melissa with Imaan Masjid
             </h2>
-            <p className="mt-3 text-base leading-7 text-slate-600">
-              Capturing our gatherings, prayers, and milestones together.
-            </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               aria-label="Previous photos"
@@ -102,6 +99,9 @@ export default function GalleryCarousel() {
             </button>
           </div>
         </div>
+        <p className="mt-3 max-w-none text-base leading-7 text-slate-600">
+          Capturing our gatherings, prayers, and milestones together.
+        </p>
 
         <ul
           ref={scrollerRef}

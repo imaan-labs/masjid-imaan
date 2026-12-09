@@ -29,6 +29,19 @@ export default function SiteFrame({ children }: { children: React.ReactNode }) {
     };
   }, [bare]);
 
+  useEffect(() => {
+    if (bare) return;
+    const hash = window.location.hash.replace(/^#/, "");
+    if (hash) {
+      const target = document.getElementById(hash);
+      if (target) {
+        target.scrollIntoView();
+        return;
+      }
+    }
+    window.scrollTo(0, 0);
+  }, [pathname, bare]);
+
   if (bare) {
     return (
       <div
