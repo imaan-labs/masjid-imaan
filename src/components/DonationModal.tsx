@@ -10,25 +10,64 @@ import {
 } from "react";
 import CampaignProgressCard from "@/src/components/CampaignProgressCard";
 import {
+  AMAZON_AFFILIATE_URL,
   CAMPAIGN_ZEFFY_URL as CAMPAIGN_ZEFFY_FALLBACK,
+  DONORBOX_EMBED_URL,
+  FACEBOOK_DONATE_URL,
   FALLBACK_CAMPAIGN,
   FEATURED_CAMPAIGN_QUERY,
   GENERAL_ZEFFY_URL,
+  GOFUNDME_URL,
+  LAUNCHGOOD_URL,
   getSanityClient,
   resolveCampaign,
   type CampaignDocument,
   type CampaignProgress,
 } from "@/src/lib/sanity";
 
-const DONORBOX_EMBED = "https://donorbox.org/embed/donate-to-imaan";
-const AMAZON_URL =
-  "https://www.amazon.com/?&_encoding=UTF8&tag=imaan0bd-20&linkCode=ur2&linkId=c88e3ca8a369dd52a5e841cb314bc535&camp=1789&creative=9325";
+declare global {
+  interface Window {
+    donorbox?: {
+      resizeDonationWidget?: (
+        target?: string | HTMLIFrameElement,
+      ) => void;
+    };
+  }
+}
 
 const TABS = [
-  { id: "card", label: "Card / ACH" },
+  { id: "card", label: "Quick" },
   { id: "zeffy", label: "Zeffy" },
-  { id: "zelle", label: "Bank Transfer" },
-  { id: "amazon", label: "Shop Amazon" },
+  { id: "zelle", label: "Zelle" },
+  { id: "other", label: "Other Ways" },
+] as const;
+
+const OTHER_WAYS = [
+  {
+    title: "LaunchGood",
+    detail: "Help buy land for the masjid in Melissa.",
+    href: LAUNCHGOOD_URL,
+    cta: "Give on LaunchGood →",
+  },
+  {
+    title: "GoFundMe",
+    detail: "Community giving page for the property campaign.",
+    href: GOFUNDME_URL,
+    cta: "Give on GoFundMe →",
+  },
+  {
+    title: "Facebook Donate",
+    detail: "Support the property campaign through Facebook.",
+    href: FACEBOOK_DONATE_URL,
+    cta: "Give on Facebook →",
+  },
+  {
+    title: "Amazon",
+    detail:
+      "Shop through our affiliate link at no extra cost; Amazon contributes a percentage of eligible purchases.",
+    href: AMAZON_AFFILIATE_URL,
+    cta: "Shop on Amazon →",
+  },
 ] as const;
 
 export type GiveTab = (typeof TABS)[number]["id"];
@@ -108,7 +147,9 @@ export default function DonationModal({
 }) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const donorboxRef = useRef<HTMLIFrameElement>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const [donorboxHeight, setDonorboxHeight] = useState(900);
   const [fetchedCampaign, setFetchedCampaign] =
     useState<CampaignProgress | null>(null);
 
@@ -147,6 +188,45 @@ export default function DonationModal({
       previousFocus?.focus();
     };
   }, [open, onClose]);
+
+  useEffect(() => {
+    if (!open || tab !== "card") return;
+
+    const ensureWidget = () => {
+      if (document.querySelector('script[data-donorbox-widget="1"]')) return;
+      const script = document.createElement("script");
+      script.src = "https://donorbox.org/widget.js";
+      script.async = true;
+      script.dataset.donorboxWidget = "1";
+      document.body.appendChild(script);
+    };
+
+    const requestResize = () => {
+      const frame = donorboxRef.current;
+      if (!frame?.contentWindow) return;
+      frame.contentWindow.postMessage({ action: "please-resize-me" }, "*");
+      window.donorbox?.resizeDonationWidget?.(frame);
+    };
+
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== "https://donorbox.org") return;
+      if (event.source !== donorboxRef.current?.contentWindow) return;
+      const data = event.data as { height?: unknown } | null;
+      const height = Number.parseInt(String(data?.height ?? ""), 10);
+      if (!Number.isFinite(height) || height < 200 || height > 5000) return;
+      setDonorboxHeight(height + 3);
+    };
+
+    ensureWidget();
+    window.addEventListener("message", onMessage);
+    const timers = [80, 400, 1200, 2500].map((ms) =>
+      window.setTimeout(requestResize, ms),
+    );
+    return () => {
+      window.removeEventListener("message", onMessage);
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, [open, tab]);
 
   async function copyEmail(email: string) {
     let copiedOk = false;
@@ -201,7 +281,7 @@ export default function DonationModal({
           </button>
         </div>
         <div
-          className="flex gap-1 overflow-x-auto border-b border-slate-200 px-3 py-2"
+          className="flex items-stretch justify-center gap-1 border-b border-slate-200 px-3 py-2"
           role="tablist"
           aria-label="Giving methods"
         >
@@ -217,7 +297,7 @@ export default function DonationModal({
                 aria-controls={`give-panel-${item.id}`}
                 tabIndex={selected ? 0 : -1}
                 onClick={() => onTab(item.id)}
-                className={`shrink-0 rounded-xl px-3 py-2 text-sm font-semibold transition-all duration-200 ${
+                className={`flex min-h-11 flex-1 items-center justify-center rounded-xl px-2 py-2 text-center text-sm font-semibold leading-tight transition-all duration-200 ${
                   selected
                     ? "bg-brand-teal text-white"
                     : "text-slate-600 hover:bg-slate-100"
@@ -237,23 +317,31 @@ export default function DonationModal({
             }}
             onGive={onTab}
           />
-          <div className="mt-4">
+          <div className="mt-3">
             {tab === "card" ? (
               <div
                 role="tabpanel"
                 id="give-panel-card"
                 aria-labelledby="give-tab-card"
+                className="rounded-2xl border border-slate-200/80 bg-white p-4"
               >
-                <p className="mb-3 text-sm leading-6 text-slate-600">
-                  Give immediately by debit, credit card, or ACH, or set up
-                  monthly support. The form stays on this page.
+                <p className="text-sm leading-6 text-slate-600">
+                  Give by debit, credit card, or ACH, or set up monthly support.
+                  The form stays on this page.
                 </p>
-                <div className="flex justify-center">
+                <div className="mt-3 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50">
                   <iframe
+                    ref={donorboxRef}
+                    name="donorbox"
                     title="Donate to Imaan Masjid on Donorbox"
-                    src={DONORBOX_EMBED}
-                    className="h-[70vh] w-full max-w-[500px] rounded-xl border border-slate-200 bg-white"
+                    src={DONORBOX_EMBED_URL}
                     allow="payment"
+                    scrolling="no"
+                    className="mx-auto block w-full max-w-[480px] border-0 bg-white"
+                    style={{
+                      height: donorboxHeight,
+                      maxHeight: "none",
+                    }}
                   />
                 </div>
               </div>
@@ -273,7 +361,7 @@ export default function DonationModal({
                 </h3>
                 <p className="mt-3 text-sm leading-6 text-slate-600">
                   Zeffy covers the transaction fee, so every cent of your gift
-                  supports masjid operations, programs, and the building fund.
+                  supports masjid operations, programs, and the property fund.
                 </p>
                 <a
                   href={GENERAL_ZEFFY_URL}
@@ -295,9 +383,7 @@ export default function DonationModal({
                 <p className="w-fit rounded-full bg-brand-teal/10 px-3 py-1 text-xs font-semibold text-brand-teal">
                   Direct & Fee-Free
                 </p>
-                <h3 className="mt-4 text-xl font-bold text-slate-900">
-                  Bank transfer with Zelle
-                </h3>
+                <h3 className="mt-4 text-xl font-bold text-slate-900">Zelle</h3>
                 <ul className="mt-4 space-y-4">
                   {zelleAccounts.map((account) => (
                     <li key={account.email}>
@@ -335,29 +421,34 @@ export default function DonationModal({
                 </p>
               </div>
             ) : null}
-            {tab === "amazon" ? (
+            {tab === "other" ? (
               <div
                 role="tabpanel"
-                id="give-panel-amazon"
-                aria-labelledby="give-tab-amazon"
-                className="rounded-2xl border border-slate-200/80 bg-white p-5"
+                id="give-panel-other"
+                aria-labelledby="give-tab-other"
+                className="space-y-3"
               >
-                <h3 className="text-xl font-bold text-slate-900">
-                  🛒 Support via Amazon Purchases
-                </h3>
-                <p className="mt-3 text-sm leading-6 text-slate-600">
-                  Shop through our official affiliate link at no additional cost
-                  to you, and Amazon will contribute a percentage of eligible
-                  purchases to IMAAN.
-                </p>
-                <a
-                  href={AMAZON_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-6 inline-flex rounded-xl bg-brand-teal px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-brand-dark"
-                >
-                  Shop on Amazon →
-                </a>
+                {OTHER_WAYS.map((way) => (
+                  <div
+                    key={way.href}
+                    className="rounded-2xl border border-slate-200/80 bg-white p-4"
+                  >
+                    <h3 className="text-base font-bold text-slate-900">
+                      {way.title}
+                    </h3>
+                    <p className="mt-1 text-sm leading-6 text-slate-600">
+                      {way.detail}
+                    </p>
+                    <a
+                      href={way.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-3 inline-flex rounded-xl bg-brand-teal px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-brand-dark"
+                    >
+                      {way.cta}
+                    </a>
+                  </div>
+                ))}
               </div>
             ) : null}
           </div>

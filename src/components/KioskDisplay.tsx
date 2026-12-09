@@ -22,6 +22,7 @@ import { monthExpectation, moonSummary } from "@/src/lib/lunar/hilalWatch";
 import {
   CAMPAIGN_ZEFFY_URL,
   DONORBOX_URL,
+  FACEBOOK_DONATE_URL,
   GENERAL_ZEFFY_URL,
   GOFUNDME_URL,
   LAUNCHGOOD_URL,
@@ -330,32 +331,72 @@ function KioskCard({
   );
 }
 
-function CampaignMeter({ campaign }: { campaign: CampaignProgress }) {
+function KioskCampaignPanel({ campaign }: { campaign: CampaignProgress }) {
   const raised = campaign.raisedAmount || 0;
-  const pct = Math.min(100, Math.round((raised / campaign.goalAmount) * 100));
+  const pct =
+    campaign.goalAmount > 0
+      ? Math.min(100, Math.round((raised / campaign.goalAmount) * 1000) / 10)
+      : 0;
+  const barWidth = Math.min(100, pct);
   const remaining = Math.max(0, campaign.goalAmount - raised);
+  const showBar = campaign.showProgressBar && campaign.goalAmount > 0;
+
   return (
-    <div className="mt-[clamp(0.2rem,0.5vh,0.4rem)] flex min-w-0 items-center gap-[clamp(0.4rem,0.8vw,0.75rem)]">
-      <div
-        className="h-[clamp(0.3rem,0.55vh,0.45rem)] min-w-0 flex-1 overflow-hidden rounded-full bg-slate-200"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={pct}
-        aria-label={`${pct}% funded`}
-      >
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-amber-500 to-red-600"
-          style={{ width: `${pct}%` }}
-        />
+    <div className="shrink-0 border-t border-slate-200/80 pt-[clamp(0.3rem,0.8vh,0.65rem)]">
+      <div className="flex min-w-0 items-center gap-[clamp(0.3rem,0.7vw,0.55rem)]">
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-600 px-2 py-0.5 text-[clamp(0.5rem,0.7vh,0.65rem)] font-extrabold uppercase tracking-wider text-white">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
+          Urgent
+        </span>
+        <p className="min-w-0 flex-1 truncate text-[clamp(0.65rem,0.95vh,0.8rem)] font-extrabold text-slate-900">
+          {campaign.title}
+        </p>
+        {campaign.deadline ? (
+          <span className="hidden shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[clamp(0.5rem,0.7vh,0.65rem)] font-bold text-amber-900 [@media(min-height:760px)]:inline-flex">
+            ⏳ {campaign.deadline}
+          </span>
+        ) : null}
       </div>
-      <p className="hidden shrink-0 whitespace-nowrap text-[clamp(0.56rem,0.75vh,0.7rem)] font-semibold text-slate-700 [@media(min-height:820px)]:inline">
-        {campaignMoney(raised)} / {campaignMoney(campaign.goalAmount)} ({pct}
-        %) · {campaignMoney(remaining)} left
-      </p>
-      <p className="shrink-0 whitespace-nowrap text-[clamp(0.56rem,0.75vh,0.7rem)] font-semibold text-slate-700 [@media(min-height:820px)]:hidden">
-        {pct}%
-      </p>
+      {campaign.description ? (
+        <p className="mt-[clamp(0.15rem,0.4vh,0.3rem)] hidden line-clamp-1 text-[clamp(0.56rem,0.75vh,0.7rem)] text-slate-600 [@media(min-height:820px)]:block [@media(min-height:980px)]:line-clamp-2">
+          {campaign.description}
+        </p>
+      ) : null}
+      {showBar ? (
+        <div className="mt-[clamp(0.2rem,0.5vh,0.4rem)]">
+          <div className="mb-[clamp(0.15rem,0.35vh,0.3rem)] hidden items-baseline justify-between gap-x-3 text-[clamp(0.56rem,0.75vh,0.7rem)] font-semibold text-slate-700 [@media(min-height:900px)]:flex">
+            <p>
+              {campaignMoney(raised)} Raised of{" "}
+              {campaignMoney(campaign.goalAmount)} ({pct}% Funded)
+            </p>
+            <p className="text-red-700">
+              {campaignMoney(remaining)} Remaining Needed
+            </p>
+          </div>
+          <div className="flex min-w-0 items-center gap-[clamp(0.4rem,0.8vw,0.75rem)]">
+            <div
+              className="h-[clamp(0.3rem,0.55vh,0.45rem)] min-w-0 flex-1 overflow-hidden rounded-full bg-slate-200"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(barWidth)}
+              aria-label={`${pct}% funded`}
+            >
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-amber-500 to-red-600"
+                style={{ width: `${barWidth}%` }}
+              />
+            </div>
+            <p className="hidden shrink-0 whitespace-nowrap text-[clamp(0.56rem,0.75vh,0.7rem)] font-semibold text-slate-700 [@media(min-height:760px)]:inline [@media(min-height:900px)]:hidden">
+              {campaignMoney(raised)} / {campaignMoney(campaign.goalAmount)} (
+              {pct}%) · {campaignMoney(remaining)} left
+            </p>
+            <p className="shrink-0 whitespace-nowrap text-[clamp(0.56rem,0.75vh,0.7rem)] font-semibold text-slate-700 [@media(min-height:760px)]:hidden">
+              {pct}%
+            </p>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -368,7 +409,15 @@ function campaignMoney(amount: number) {
   }).format(amount);
 }
 
-function QrTile({ value, label }: { value: string; label: string }) {
+function QrTile({
+  value,
+  label,
+  className = "",
+}: {
+  value: string;
+  label: string;
+  className?: string;
+}) {
   const [markup, setMarkup] = useState("");
 
   useEffect(() => {
@@ -391,9 +440,9 @@ function QrTile({ value, label }: { value: string; label: string }) {
   }, [value]);
 
   return (
-    <div className="min-w-0">
+    <div className={`min-w-0 ${className}`.trim()}>
       <div
-        className="mx-auto block aspect-square w-full max-w-[clamp(56px,min(9vh,11vw),118px)] rounded-xl border border-slate-200/90 bg-slate-50 p-[clamp(0.2rem,0.45vh,0.35rem)] [&_svg]:block [&_svg]:h-full [&_svg]:w-full"
+        className="mx-auto block aspect-square w-full max-w-[clamp(72px,min(12vh,14vw),126px)] rounded-xl border border-slate-200/90 bg-slate-50 p-[clamp(0.2rem,0.45vh,0.35rem)] [&_svg]:block [&_svg]:h-full [&_svg]:w-full"
         dangerouslySetInnerHTML={markup ? { __html: markup } : undefined}
         role="img"
         aria-label={label}
@@ -735,7 +784,7 @@ export default function KioskDisplay() {
       onDragStart={(event) => event.preventDefault()}
       style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none" }}
     >
-      <div className="grid h-full min-h-0 grid-cols-[45fr_55fr] grid-rows-[minmax(0,1fr)] gap-[clamp(0.65rem,1.2vw,1.25rem)] p-[clamp(0.65rem,1.2vw,1.25rem)]">
+      <div className="grid h-full min-h-0 grid-cols-[40fr_60fr] grid-rows-[minmax(0,1fr)] gap-[clamp(0.65rem,1.2vw,1.25rem)] p-[clamp(0.65rem,1.2vw,1.25rem)]">
         <div className="flex h-full min-h-0 flex-col gap-[clamp(0.45rem,0.9vh,0.75rem)]">
           <KioskCard
             label="Prayer and Jumu'ah schedule"
@@ -835,12 +884,13 @@ export default function KioskDisplay() {
             </p>
             <div className="mt-[clamp(0.35rem,0.9vh,0.75rem)] flex min-h-0 flex-1 flex-col justify-between gap-[clamp(0.35rem,1vh,0.85rem)]">
               <div className="flex min-h-0 flex-1 flex-col justify-center gap-[clamp(0.4rem,1.1vh,0.9rem)]">
-                <div className="grid min-w-0 grid-cols-5 items-end gap-[clamp(0.3rem,0.9vw,0.75rem)]">
+                <div className="grid min-w-0 grid-cols-3 items-end gap-[clamp(0.4rem,1vw,0.85rem)] gap-y-[clamp(0.35rem,0.9vh,0.7rem)]">
                   <QrTile value={GENERAL_ZEFFY_URL} label="Zeffy • Ops" />
                   <QrTile value={zeffyUrl} label="Zeffy • Property" />
                   <QrTile value={DONORBOX_URL} label="Donorbox" />
                   <QrTile value={LAUNCHGOOD_URL} label="LaunchGood" />
                   <QrTile value={GOFUNDME_URL} label="GoFundMe" />
+                  <QrTile value={FACEBOOK_DONATE_URL} label="Facebook" />
                 </div>
                 <div className="flex min-w-0 items-stretch gap-[clamp(0.4rem,1vw,0.75rem)]">
                   <p className="shrink-0 self-center text-[clamp(0.56rem,0.75vh,0.7rem)] font-bold uppercase tracking-wider text-[#2E6575]">
@@ -861,89 +911,12 @@ export default function KioskDisplay() {
                   ))}
                 </div>
               </div>
-              {campaign ? (
-                <div className="shrink-0 border-t border-slate-200/80 pt-[clamp(0.3rem,0.8vh,0.65rem)]">
-                  <div className="flex min-w-0 items-center gap-[clamp(0.3rem,0.7vw,0.55rem)]">
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-600 px-2 py-0.5 text-[clamp(0.5rem,0.7vh,0.65rem)] font-extrabold uppercase tracking-wider text-white">
-                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
-                      Urgent
-                    </span>
-                    <p className="min-w-0 flex-1 truncate text-[clamp(0.65rem,0.95vh,0.8rem)] font-extrabold text-slate-900">
-                      {campaign.title}
-                    </p>
-                    {campaign.deadline ? (
-                      <span className="hidden shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[clamp(0.5rem,0.7vh,0.65rem)] font-bold text-amber-900 [@media(min-height:760px)]:inline-flex">
-                        ⏳ {campaign.deadline}
-                      </span>
-                    ) : null}
-                  </div>
-                  {campaign.description ? (
-                    <p className="mt-[clamp(0.15rem,0.4vh,0.3rem)] hidden line-clamp-1 text-[clamp(0.56rem,0.75vh,0.7rem)] text-slate-600 [@media(min-height:920px)]:block">
-                      {campaign.description}
-                    </p>
-                  ) : null}
-                  {campaign.showProgressBar && campaign.goalAmount > 0 ? (
-                    <CampaignMeter campaign={campaign} />
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
-          </KioskCard>
-
-          <KioskCard
-            label="Tonight's Hilāl"
-            tone="dark"
-            className="flex shrink-0 items-center gap-4 rounded-3xl bg-slate-950/95 px-4 py-[clamp(0.45rem,0.8vh,0.75rem)] text-white shadow-md"
-          >
-            <div className="flex shrink-0 flex-col items-center">
-              <svg
-                viewBox="0 0 40 40"
-                className="h-[clamp(2.25rem,4.5vh,3.25rem)] w-[clamp(2.25rem,4.5vh,3.25rem)]"
-                aria-hidden="true"
-              >
-                <circle cx="20" cy="20" r="16" className="fill-brand-teal" />
-                <path
-                  d={moonLitPath(lunar?.phaseAngle ?? 0)}
-                  className="fill-brand-gold"
-                />
-                <circle
-                  cx="20"
-                  cy="20"
-                  r="16"
-                  fill="none"
-                  className="stroke-brand-gold"
-                  strokeWidth="1"
-                />
-              </svg>
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#D4A373]">
-                Tonight&apos;s Hilāl
-              </p>
-              <p className="mt-0.5 truncate font-heading text-[clamp(0.9rem,1.05vw,1.15rem)] font-extrabold text-white">
-                {lunar ? (
-                  <>
-                    {lunar.phaseName}
-                    <span className="font-sans text-[clamp(0.7rem,0.85vw,0.875rem)] font-semibold text-slate-300">
-                      {" "}
-                      · {lunar.illuminationPercent}% illuminated · Moon age{" "}
-                      {lunar.ageDays}d
-                    </span>
-                  </>
-                ) : (
-                  "Reading the moon…"
-                )}
-              </p>
-              {lunar?.expectation ? (
-                <p className="mt-0.5 truncate text-[11px] font-medium text-slate-300">
-                  {lunar.expectation}
-                </p>
-              ) : null}
+              {campaign ? <KioskCampaignPanel campaign={campaign} /> : null}
             </div>
           </KioskCard>
         </div>
 
-        <div className="flex h-full min-h-0 flex-col gap-[clamp(0.5rem,1vh,0.85rem)]">
+        <div className="flex h-full min-h-0 flex-col gap-[clamp(0.45rem,0.9vh,0.75rem)]">
           <KioskCard
             label="Clock and date"
             className="shrink-0 rounded-3xl bg-white px-5 py-[clamp(0.6rem,1.1vh,1rem)] shadow-sm"
@@ -987,7 +960,62 @@ export default function KioskDisplay() {
               </p>
             </div>
           </KioskCard>
-          <div className="flex min-h-0 flex-1 flex-col justify-between">
+
+          <KioskCard
+            label="Tonight's Hilāl"
+            tone="dark"
+            className="flex shrink-0 items-center gap-4 rounded-3xl bg-slate-950/95 px-4 py-[clamp(0.45rem,0.8vh,0.75rem)] text-white shadow-md"
+          >
+            <div className="flex shrink-0 flex-col items-center">
+              <svg
+                viewBox="0 0 40 40"
+                className="h-[clamp(2.25rem,4.5vh,3.25rem)] w-[clamp(2.25rem,4.5vh,3.25rem)]"
+                aria-hidden="true"
+              >
+                <circle cx="20" cy="20" r="16" className="fill-brand-teal" />
+                <path
+                  d={moonLitPath(lunar?.phaseAngle ?? 0)}
+                  className="fill-brand-gold"
+                />
+                <circle
+                  cx="20"
+                  cy="20"
+                  r="16"
+                  fill="none"
+                  className="stroke-brand-gold"
+                  strokeWidth="1"
+                />
+              </svg>
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#D4A373]">
+                Tonight&apos;s Hilāl
+              </p>
+              <div className="mt-0.5 flex min-w-0 items-center gap-3">
+                <p className="min-w-0 flex-1 truncate font-heading text-[clamp(0.9rem,1.05vw,1.15rem)] font-extrabold text-white">
+                  {lunar ? (
+                    <>
+                      {lunar.phaseName}
+                      <span className="font-sans text-[clamp(0.7rem,0.85vw,0.875rem)] font-semibold text-slate-300">
+                        {" "}
+                        · {lunar.illuminationPercent}% illuminated · Moon age{" "}
+                        {lunar.ageDays}d
+                      </span>
+                    </>
+                  ) : (
+                    "Reading the moon…"
+                  )}
+                </p>
+                {lunar?.expectation ? (
+                  <span className="max-w-[42%] shrink-0 truncate rounded-full border border-[#D4A373]/35 bg-[#D4A373]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#D4A373]">
+                    {lunar.expectation}
+                  </span>
+                ) : null}
+              </div>
+            </div>
+          </KioskCard>
+
+          <div className="flex min-h-0 flex-1 flex-col">
             <FlyerStage
               flyer={activeFlyer}
               count={flyers.length}
@@ -1129,10 +1157,10 @@ function FlyerStage({
     <KioskCard
       label="Community flyers"
       onSwipe={onSwipe}
-      className="relative flex h-full min-h-0 flex-col justify-between overflow-hidden rounded-3xl bg-white p-5 shadow-sm"
+      className="relative flex h-full min-h-0 flex-col justify-between overflow-hidden rounded-3xl bg-white p-[clamp(0.75rem,1.2vh,1.25rem)] shadow-sm"
     >
-      <div className="mb-3 flex min-w-0 items-center gap-3">
-        <p className="min-w-0 flex-1 truncate font-heading text-xl font-extrabold tracking-tight text-slate-900">
+      <div className="mb-2 flex min-w-0 items-center gap-3">
+        <p className="min-w-0 flex-1 truncate font-heading text-[clamp(1rem,1.3vw,1.25rem)] font-extrabold tracking-tight text-slate-900">
           {flyer.title}
         </p>
         <p className="shrink-0 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-700">
@@ -1142,7 +1170,7 @@ function FlyerStage({
           {index + 1} / {count}
         </p>
       </div>
-      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl border border-slate-200/60 bg-slate-100/70 p-3">
+      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl border border-slate-200/60 bg-slate-100/70 p-2">
         <img
           src={flyer.imageUrl}
           alt={flyer.title}
@@ -1165,37 +1193,29 @@ function FlyerStage({
           </>
         ) : null}
       </div>
-      <div className="mt-3 flex items-center gap-3">
-        {count > 1 ? (
-          <FlyerNavButton label="Previous" onStep={() => onSwipe(-1)} />
-        ) : null}
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <div className="h-1 flex-1 overflow-hidden rounded-full bg-slate-200">
-            <div
-              key={startedAt}
-              className="smartboard-progress h-full w-full bg-[#2E6575]"
-              style={{
-                animationDuration: count > 1 ? `${SLIDE_MS}ms` : "0ms",
-                transform: count > 1 ? undefined : "scaleX(1)",
-              }}
-            />
-          </div>
-          <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
-            {Array.from({ length: count }, (_, dot) => (
-              <span
-                key={dot}
-                className={
-                  dot === index
-                    ? "h-1.5 w-4 rounded-full bg-[#2E6575]"
-                    : "h-1.5 w-1.5 rounded-full bg-slate-200"
-                }
-              />
-            ))}
-          </div>
+      <div className="mt-2 flex min-w-0 items-center gap-3">
+        <div className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-200">
+          <div
+            key={startedAt}
+            className="smartboard-progress h-full w-full bg-[#2E6575]"
+            style={{
+              animationDuration: count > 1 ? `${SLIDE_MS}ms` : "0ms",
+              transform: count > 1 ? undefined : "scaleX(1)",
+            }}
+          />
         </div>
-        {count > 1 ? (
-          <FlyerNavButton label="Next" onStep={() => onSwipe(1)} />
-        ) : null}
+        <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
+          {Array.from({ length: count }, (_, dot) => (
+            <span
+              key={dot}
+              className={
+                dot === index
+                  ? "h-1.5 w-4 rounded-full bg-[#2E6575]"
+                  : "h-1.5 w-1.5 rounded-full bg-slate-200"
+              }
+            />
+          ))}
+        </div>
       </div>
     </KioskCard>
   );
@@ -1203,30 +1223,6 @@ function FlyerStage({
 
 function stopCardSwipe(event: SyntheticEvent) {
   event.stopPropagation();
-}
-
-function FlyerNavButton({
-  label,
-  onStep,
-}: {
-  label: string;
-  onStep: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      className="shrink-0 touch-manipulation rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-bold text-slate-800 transition active:scale-[0.98] active:bg-[#2E6575] active:text-white"
-      onPointerDown={stopCardSwipe}
-      onPointerUp={stopCardSwipe}
-      onClick={(event) => {
-        stopCardSwipe(event);
-        onStep();
-      }}
-    >
-      {label}
-    </button>
-  );
 }
 
 function FlyerEdgeControl({
