@@ -13,13 +13,11 @@ export default function RamadanPage() {
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="max-w-3xl">
+      <div className="w-full">
+        <h1 className="sr-only">Ramadan Timetable & Schedule</h1>
         <p className="w-fit rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-amber-900">
           🌙 Ramadan {targetYear} AH • Melissa, TX
         </p>
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-900">
-          Ramadan Timetable & Schedule
-        </h1>
         <p className="mt-4 text-lg leading-8 text-slate-700">
           Times use an 18° twilight angle, with a 5-minute Imsak buffer
           and a 2-minute Iftar margin. The first and last days can shift by a
