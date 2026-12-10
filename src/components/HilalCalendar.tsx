@@ -46,7 +46,7 @@ export default function HilalCalendar() {
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="max-w-3xl">
+      <div className="w-full">
         <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-teal">
           Melissa, TX
         </p>
