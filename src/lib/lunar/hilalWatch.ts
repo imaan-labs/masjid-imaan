@@ -121,7 +121,9 @@ export function hilalProspect(
   year: number,
   month: number,
 ): HilalProspect | null {
-  const evening = gregorianForHijri(year, month, 29);
+  const evening = gregorianForHijri(year, month, 29, {
+    method: "LOCAL_VISIBILITY",
+  });
   if (!evening) return null;
 
   const civil = gregorianParts(evening);

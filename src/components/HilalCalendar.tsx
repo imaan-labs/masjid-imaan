@@ -35,7 +35,7 @@ export default function HilalCalendar() {
   }
 
   const today = hijriFromDate(now);
-  const month = buildMonth(cursor.year, cursor.month);
+  const month = buildMonth(cursor.year, cursor.month, {}, now);
   const moon = moonSummary(now);
   const upcoming = nextNotable(now);
   const sighting = hilalProspect(cursor.year, cursor.month);
@@ -54,9 +54,10 @@ export default function HilalCalendar() {
           Hilāl Calendar
         </h1>
         <p className="mt-4 text-lg leading-8 text-slate-700">
-          Hijri dates follow the Umm al-Qura civil calendar. White Days are the
-          13th, 14th, and 15th. They are not marked in Ramadan, and the 13th of
-          Dhul-Hijjah is a prohibited fast.
+          Hijri dates start from the Umm al-Qura civil calendar, then apply
+          local Hilāl visibility for Melissa. White Days are the 13th, 14th, and
+          15th. They are not marked in Ramadan, and the 13th of Dhul-Hijjah is a
+          prohibited fast.
         </p>
         <Link
           href="/ramadan"

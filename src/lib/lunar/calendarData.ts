@@ -1,3 +1,13 @@
+import {
+  addCivilDays,
+  civilDateFromInstant,
+  resolveHijriDate,
+  siteResolveOptions,
+  zonedCivilNoon,
+  type CivilDate,
+  type ResolveHijriDateOptions,
+} from "./hijriResolver";
+
 export const TIME_ZONE = "America/Chicago";
 
 export const HIJRI_MONTHS = [
@@ -65,13 +75,6 @@ export type UpcomingDate = {
   gregorianLabel: string;
 };
 
-const hijriFormatter = new Intl.DateTimeFormat("en-US-u-ca-islamic-umalqura", {
-  timeZone: TIME_ZONE,
-  year: "numeric",
-  month: "numeric",
-  day: "numeric",
-});
-
 const gregorianFormatter = new Intl.DateTimeFormat("en-US", {
   timeZone: TIME_ZONE,
   year: "numeric",
@@ -125,12 +128,44 @@ export function gregorianParts(date: Date) {
   };
 }
 
-export function hijriFromDate(date: Date): HijriDate {
-  const parts = hijriFormatter.formatToParts(date);
+function resolveOptions(
+  extra: ResolveHijriDateOptions = {},
+): ResolveHijriDateOptions {
+  return siteResolveOptions(extra);
+}
+
+export function hijriFromDate(
+  date: Date,
+  context: ResolveHijriDateOptions = {},
+): HijriDate {
+  const resolved = resolveHijriDate(
+    resolveOptions({
+      at: date,
+      ...context,
+    }),
+  );
   return {
-    year: partValue(parts, "year"),
-    month: partValue(parts, "month"),
-    day: partValue(parts, "day"),
+    year: resolved.year,
+    month: resolved.month,
+    day: resolved.day,
+  };
+}
+
+function hijriFromCivil(
+  civil: CivilDate,
+  context: ResolveHijriDateOptions = {},
+): HijriDate {
+  const resolved = resolveHijriDate(
+    resolveOptions({
+      civilDate: civil,
+      offsetAnchorDate: context.offsetAnchorDate ?? civil,
+      ...context,
+    }),
+  );
+  return {
+    year: resolved.year,
+    month: resolved.month,
+    day: resolved.day,
   };
 }
 
@@ -157,28 +192,40 @@ function estimateGregorian(year: number, month: number, day: number) {
   return new Date(Date.UTC(622, 6, 19) + days * 86400000);
 }
 
-export function gregorianForHijri(year: number, month: number, day: number) {
+function civilFromEstimate(year: number, month: number, day: number): CivilDate {
   const estimate = estimateGregorian(year, month, day);
-  for (const span of [6, 25]) {
+  return {
+    year: estimate.getUTCFullYear(),
+    month: estimate.getUTCMonth() + 1,
+    day: estimate.getUTCDate(),
+  };
+}
+
+export function gregorianForHijri(
+  year: number,
+  month: number,
+  day: number,
+  context: ResolveHijriDateOptions = {},
+) {
+  const start = civilFromEstimate(year, month, day);
+  for (const span of [8, 28]) {
     for (let delta = -span; delta <= span; delta += 1) {
-      const candidate = new Date(estimate.getTime() + delta * 86400000);
-      const civil = gregorianParts(candidate);
-      const noon = chicagoDate(civil.year, civil.month, civil.day);
-      const hijri = hijriFromDate(noon);
-      if (hijri.year === year && hijri.month === month && hijri.day === day)
-        return noon;
+      const civil = addCivilDays(start, delta);
+      const hijri = hijriFromCivil(civil, context);
+      if (hijri.year === year && hijri.month === month && hijri.day === day) {
+        return zonedCivilNoon(civil, context.timeZone ?? TIME_ZONE);
+      }
     }
   }
   return null;
 }
 
-export function daysInHijriMonth(year: number, month: number) {
-  const thirtieth = gregorianForHijri(year, month, 30);
-  if (!thirtieth) return 29;
-  const hijri = hijriFromDate(thirtieth);
-  return hijri.year === year && hijri.month === month && hijri.day === 30
-    ? 30
-    : 29;
+export function daysInHijriMonth(
+  year: number,
+  month: number,
+  context: ResolveHijriDateOptions = {},
+) {
+  return buildMonth(year, month, context).cells.length || 29;
 }
 
 export function marksForDay(month: number, day: number): DayMark[] {
@@ -245,28 +292,106 @@ export function marksForDay(month: number, day: number): DayMark[] {
   return marks;
 }
 
-function cellFor(
+function findFirstCivilDayOfHijriMonth(
   year: number,
   month: number,
-  day: number,
-): CalendarCell | null {
-  const gregorian = gregorianForHijri(year, month, day);
-  if (!gregorian) return null;
-  return {
-    hijri: { year, month, day },
-    gregorian,
-    gregorianLabel: gregorianLabel(gregorian),
-    weekday: weekdayIndex(gregorian),
-    marks: marksForDay(month, day),
-  };
+  context: ResolveHijriDateOptions,
+  todayCivil: CivilDate,
+): CivilDate | null {
+  const todayHijri = hijriFromCivil(todayCivil, {
+    ...context,
+    offsetAnchorDate: todayCivil,
+  });
+  const deltaMonths =
+    year * 12 + month - (todayHijri.year * 12 + todayHijri.month);
+  let cursor = addCivilDays(todayCivil, Math.round(deltaMonths * 29.53058867));
+
+  for (let attempt = 0; attempt < 64; attempt += 1) {
+    const landed = hijriFromCivil(cursor, {
+      ...context,
+      offsetAnchorDate: todayCivil,
+    });
+    const delta = year * 12 + month - (landed.year * 12 + landed.month);
+    if (delta === 0) break;
+    cursor = addCivilDays(cursor, delta < 0 ? 12 : -12);
+  }
+
+  let probe = hijriFromCivil(cursor, {
+    ...context,
+    offsetAnchorDate: todayCivil,
+  });
+  if (probe.year !== year || probe.month !== month) {
+    cursor = addCivilDays(
+      todayCivil,
+      Math.round(deltaMonths * 29.53058867) - 20,
+    );
+    for (let i = 0; i < 80; i += 1) {
+      probe = hijriFromCivil(cursor, {
+        ...context,
+        offsetAnchorDate: todayCivil,
+      });
+      if (probe.year === year && probe.month === month) break;
+      cursor = addCivilDays(cursor, 1);
+    }
+  }
+
+  probe = hijriFromCivil(cursor, {
+    ...context,
+    offsetAnchorDate: todayCivil,
+  });
+  if (probe.year !== year || probe.month !== month) return null;
+
+  for (let guard = 0; guard < 40; guard += 1) {
+    const prev = addCivilDays(cursor, -1);
+    const prevHijri = hijriFromCivil(prev, {
+      ...context,
+      offsetAnchorDate: todayCivil,
+    });
+    if (prevHijri.year !== year || prevHijri.month !== month) break;
+    cursor = prev;
+  }
+  return cursor;
 }
 
-export function buildMonth(year: number, month: number): MonthGrid {
-  const length = daysInHijriMonth(year, month);
+export function buildMonth(
+  year: number,
+  month: number,
+  context: ResolveHijriDateOptions = {},
+  today: Date = new Date(),
+): MonthGrid {
+  const timeZone = context.timeZone ?? TIME_ZONE;
+  const todayCivil =
+    context.offsetAnchorDate ?? civilDateFromInstant(today, timeZone);
+  const first = findFirstCivilDayOfHijriMonth(
+    year,
+    month,
+    context,
+    todayCivil,
+  );
   const cells: CalendarCell[] = [];
-  for (let day = 1; day <= length; day += 1) {
-    const cell = cellFor(year, month, day);
-    if (cell) cells.push(cell);
+  if (first) {
+    let cursor = first;
+    for (let i = 0; i < 32; i += 1) {
+      const hijri = hijriFromCivil(cursor, {
+        ...context,
+        offsetAnchorDate: todayCivil,
+      });
+      if (hijri.year !== year || hijri.month !== month) {
+        if (cells.length > 0) break;
+        cursor = addCivilDays(cursor, 1);
+        continue;
+      }
+      const gregorian = zonedCivilNoon(cursor, timeZone);
+      cells.push({
+        hijri,
+        gregorian,
+        gregorianLabel: gregorianLabel(gregorian),
+        weekday: weekdayIndex(gregorian),
+        marks: marksForDay(hijri.month, hijri.day),
+      });
+      cursor = addCivilDays(cursor, 1);
+    }
+    cells.sort((a, b) => a.hijri.day - b.hijri.day);
   }
   return {
     year,
@@ -300,17 +425,11 @@ function nextMarked(
   from: Date,
   match: (mark: DayMark) => boolean,
 ): UpcomingDate | null {
-  const start = gregorianParts(from);
+  const start = civilDateFromInstant(from, TIME_ZONE);
   for (let offset = 0; offset < 370; offset += 1) {
-    const civil = new Date(
-      Date.UTC(start.year, start.month - 1, start.day + offset),
-    );
-    const noon = chicagoDate(
-      civil.getUTCFullYear(),
-      civil.getUTCMonth() + 1,
-      civil.getUTCDate(),
-    );
-    const hijri = hijriFromDate(noon);
+    const civil = addCivilDays(start, offset);
+    const noon = zonedCivilNoon(civil, TIME_ZONE);
+    const hijri = hijriFromCivil(civil);
     const mark = marksForDay(hijri.month, hijri.day).find(match);
     if (!mark) continue;
     return {
