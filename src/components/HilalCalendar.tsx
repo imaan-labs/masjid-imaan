@@ -47,10 +47,10 @@ export default function HilalCalendar() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="w-full">
-        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-teal">
-          Melissa, TX
+        <p className="w-fit rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-amber-900">
+          🌙 Melissa, TX
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
+        <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-900">
           Hilāl Calendar
         </h1>
         <p className="mt-4 text-lg leading-8 text-slate-700">
