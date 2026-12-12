@@ -7,7 +7,7 @@ import {
   FALLBACK_CAMPAIGN,
   FEATURED_CAMPAIGN_QUERY,
   getSanityClient,
-  resolveCampaign,
+  resolveFeaturedCampaign,
   type CampaignDocument,
   type CampaignProgress,
 } from "@/src/lib/sanity";
@@ -31,16 +31,16 @@ export default function CampaignProgressCard({
 }) {
   const { openGive } = useDonation();
   const [fetchedCampaign, setFetchedCampaign] =
-    useState<CampaignProgress>(FALLBACK_CAMPAIGN);
-  const campaign = campaignProp ?? fetchedCampaign;
+    useState<CampaignProgress | null>(null);
+  const campaign = campaignProp !== undefined ? campaignProp : fetchedCampaign;
 
   useEffect(() => {
-    if (campaignProp) return;
+    if (campaignProp !== undefined) return;
     let cancelled = false;
     getSanityClient()
       .fetch<CampaignDocument | null>(FEATURED_CAMPAIGN_QUERY)
       .then((document) => {
-        const resolved = resolveCampaign(document);
+        const resolved = resolveFeaturedCampaign(document);
         if (!cancelled) setFetchedCampaign(resolved);
       })
       .catch(() => {
@@ -50,6 +50,8 @@ export default function CampaignProgressCard({
       cancelled = true;
     };
   }, [campaignProp]);
+
+  if (!campaign) return null;
 
   const funded =
     campaign.goalAmount > 0
@@ -61,6 +63,12 @@ export default function CampaignProgressCard({
   const barWidth = Math.min(100, funded);
   const remaining = Math.max(0, campaign.goalAmount - campaign.raisedAmount);
   const give = onGive ?? openGive;
+  const isZeffy = campaign.platformKey === "zeffy";
+  const ctaLabel = compact
+    ? `${campaign.platformTitle} →`
+    : isZeffy
+      ? "Donate via Zeffy (0% Fee) →"
+      : `Donate via ${campaign.platformTitle} →`;
 
   return (
     <article
@@ -76,14 +84,17 @@ export default function CampaignProgressCard({
         }`}
       >
         <div className="min-w-0 flex-1">
-          <div className={`flex flex-wrap items-center gap-2 ${compact ? "mb-0.5" : "mb-1"}`}>
+          <div
+            className={`flex flex-wrap items-center gap-2 ${compact ? "mb-0.5" : "mb-1"}`}
+          >
             <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-xs">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
               Urgent Appeal
             </span>
             {campaign.deadline ? (
               <span className="rounded-full bg-amber-200/70 px-2.5 py-0.5 text-xs font-bold text-amber-900">
-                ⏳ {compact ? campaign.deadline : `Deadline: ${campaign.deadline}`}
+                ⏳{" "}
+                {compact ? campaign.deadline : `Deadline: ${campaign.deadline}`}
               </span>
             ) : null}
           </div>
@@ -151,7 +162,7 @@ export default function CampaignProgressCard({
                 : "px-4 py-2 text-xs sm:flex-1 lg:flex-none xl:flex-1"
             }`}
           >
-            {compact ? "Zeffy →" : "Donate via Zeffy (0% Fee) →"}
+            {ctaLabel}
           </a>
           <button
             type="button"

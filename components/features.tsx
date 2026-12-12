@@ -1,19 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDonation } from "@/src/components/DonationModal";
 import {
-  CAMPAIGN_ZEFFY_URL,
-  FACEBOOK_DONATE_URL,
+  ACTIVE_CAMPAIGNS_QUERY,
+  FALLBACK_ACTIVE_CAMPAIGNS,
   GENERAL_ZEFFY_URL,
-  GOFUNDME_URL,
-  LAUNCHGOOD_URL,
+  getSanityClient,
+  groupCampaignsByPlatform,
+  resolveActiveCampaigns,
+  type ActiveCampaign,
+  type CampaignDocument,
 } from "@/src/lib/sanity";
-
-const zeffyCampaigns = [
-  { label: "Operations", href: GENERAL_ZEFFY_URL },
-  { label: "Property Acquisition Fund", href: CAMPAIGN_ZEFFY_URL },
-];
 
 const zelleAccounts = [
   { label: "Operations", email: "donate@imaanmasjid.org" },
@@ -27,9 +25,65 @@ const buttonClass =
 const badgeClass =
   "w-fit rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-bold text-slate-800";
 
+function normalizeUrl(url: string) {
+  return url.trim().replace(/\/+$/, "").toLowerCase();
+}
+
 export default function Features() {
   const [copied, setCopied] = useState<string | null>(null);
+  const [campaigns, setCampaigns] = useState<ActiveCampaign[]>(
+    FALLBACK_ACTIVE_CAMPAIGNS,
+  );
   const { openGive } = useDonation();
+
+  useEffect(() => {
+    let cancelled = false;
+    getSanityClient()
+      .fetch<CampaignDocument[] | null>(ACTIVE_CAMPAIGNS_QUERY)
+      .then((documents) => {
+        if (!cancelled) setCampaigns(resolveActiveCampaigns(documents));
+      })
+      .catch(() => {
+        if (!cancelled) setCampaigns(FALLBACK_ACTIVE_CAMPAIGNS);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const zeffyLinks = useMemo(() => {
+    const items = [
+      { id: "zeffy-ops", label: "Operations", href: GENERAL_ZEFFY_URL },
+    ];
+    const seen = new Set([normalizeUrl(GENERAL_ZEFFY_URL)]);
+    for (const campaign of campaigns) {
+      if (campaign.platform.key !== "zeffy") continue;
+      const key = normalizeUrl(campaign.donationUrl);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      items.push({
+        id: campaign._id,
+        label: campaign.title,
+        href: campaign.donationUrl,
+      });
+    }
+    return items;
+  }, [campaigns]);
+
+  const otherPlatformGroups = useMemo(
+    () =>
+      groupCampaignsByPlatform(
+        campaigns.filter((campaign) => campaign.platform.key !== "zeffy"),
+      ),
+    [campaigns],
+  );
+
+  const secondaryGridClass =
+    otherPlatformGroups.length === 1
+      ? "mt-4 grid gap-4 lg:grid-cols-1"
+      : otherPlatformGroups.length === 2
+        ? "mt-4 grid gap-4 lg:grid-cols-2"
+        : "mt-4 grid gap-4 lg:grid-cols-3";
 
   async function copyEmail(email: string) {
     let copiedOk = false;
@@ -99,9 +153,9 @@ export default function Features() {
               once or set up recurring support.
             </p>
             <ul className="mt-6 space-y-3">
-              {zeffyCampaigns.map((campaign) => (
+              {zeffyLinks.map((campaign) => (
                 <li
-                  key={campaign.href}
+                  key={campaign.id}
                   className="flex flex-wrap items-center justify-between gap-2"
                 >
                   <p className="text-sm font-semibold text-slate-900">
@@ -167,69 +221,69 @@ export default function Features() {
           </article>
         </div>
 
-        <div className="mt-4 grid gap-4 lg:grid-cols-3">
-          <article className={cardClass}>
-            <p className={badgeClass}>Property Campaign</p>
-            <h3 className="mt-4 text-xl font-bold tracking-tight">
-              LaunchGood
-            </h3>
-            <p className="mt-1 text-sm font-medium text-slate-500">
-              Help buy land for the masjid
-            </p>
-            <p className="mt-3 flex-1 text-sm leading-6 text-slate-600">
-              Support the Melissa land purchase campaign through LaunchGood.
-            </p>
-            <a
-              href={LAUNCHGOOD_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonClass}
-            >
-              Give on LaunchGood →
-            </a>
-          </article>
-
-          <article className={cardClass}>
-            <p className={badgeClass}>Property Campaign</p>
-            <h3 className="mt-4 text-xl font-bold tracking-tight">GoFundMe</h3>
-            <p className="mt-1 text-sm font-medium text-slate-500">
-              Community giving page
-            </p>
-            <p className="mt-3 flex-1 text-sm leading-6 text-slate-600">
-              Contribute through the GoFundMe campaign for the masjid property
-              effort.
-            </p>
-            <a
-              href={GOFUNDME_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonClass}
-            >
-              Give on GoFundMe →
-            </a>
-          </article>
-
-          <article className={cardClass}>
-            <p className={badgeClass}>Property Campaign</p>
-            <h3 className="mt-4 text-xl font-bold tracking-tight">
-              Facebook Donate
-            </h3>
-            <p className="mt-1 text-sm font-medium text-slate-500">
-              Give through Facebook
-            </p>
-            <p className="mt-3 flex-1 text-sm leading-6 text-slate-600">
-              Support the masjid property campaign with a Facebook donation.
-            </p>
-            <a
-              href={FACEBOOK_DONATE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonClass}
-            >
-              Give on Facebook →
-            </a>
-          </article>
-        </div>
+        {otherPlatformGroups.length > 0 ? (
+          <div className={secondaryGridClass}>
+            {otherPlatformGroups.map((group) => {
+              const single =
+                group.campaigns.length === 1 ? group.campaigns[0] : null;
+              return (
+                <article key={group.platform.key} className={cardClass}>
+                  <p className={badgeClass}>{group.platform.badge}</p>
+                  <h3 className="mt-4 text-xl font-bold tracking-tight">
+                    {group.platform.title}
+                  </h3>
+                  <p className="mt-1 text-sm font-medium text-slate-500">
+                    {single ? single.title : group.platform.subtitle}
+                  </p>
+                  {single ? (
+                    <>
+                      <p className="mt-3 flex-1 text-sm leading-6 text-slate-600">
+                        {single.description ||
+                          `Support ${single.title} through ${group.platform.title}.`}
+                      </p>
+                      <a
+                        href={single.donationUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={buttonClass}
+                      >
+                        Give on {group.platform.title} →
+                      </a>
+                    </>
+                  ) : (
+                    <ul className="mt-6 flex-1 space-y-3">
+                      {group.campaigns.map((campaign) => (
+                        <li
+                          key={campaign._id}
+                          className="flex flex-wrap items-center justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-slate-900">
+                              {campaign.title}
+                            </p>
+                            {campaign.description ? (
+                              <p className="line-clamp-1 text-xs text-slate-500">
+                                {campaign.description}
+                              </p>
+                            ) : null}
+                          </div>
+                          <a
+                            href={campaign.donationUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800"
+                          >
+                            Give on {group.platform.title} →
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        ) : null}
 
         <article className="mt-4 flex flex-col gap-4 rounded-3xl border border-slate-200/80 bg-white p-8 text-slate-900 shadow-sm transition-all duration-300 hover:border-slate-300 hover:shadow-xl sm:flex-row sm:items-center sm:justify-between">
           <div>

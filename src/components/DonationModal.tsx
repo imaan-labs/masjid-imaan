@@ -5,22 +5,22 @@ import {
   useContext,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
 } from "react";
 import CampaignProgressCard from "@/src/components/CampaignProgressCard";
 import {
+  ACTIVE_CAMPAIGNS_QUERY,
   AMAZON_AFFILIATE_URL,
-  CAMPAIGN_ZEFFY_URL as CAMPAIGN_ZEFFY_FALLBACK,
   DONORBOX_EMBED_URL,
-  FACEBOOK_DONATE_URL,
-  FALLBACK_CAMPAIGN,
-  FEATURED_CAMPAIGN_QUERY,
+  FALLBACK_ACTIVE_CAMPAIGNS,
   GENERAL_ZEFFY_URL,
-  GOFUNDME_URL,
-  LAUNCHGOOD_URL,
   getSanityClient,
-  resolveCampaign,
+  groupCampaignsByPlatform,
+  resolveActiveCampaigns,
+  toCampaignProgress,
+  type ActiveCampaign,
   type CampaignDocument,
   type CampaignProgress,
 } from "@/src/lib/sanity";
@@ -28,9 +28,7 @@ import {
 declare global {
   interface Window {
     donorbox?: {
-      resizeDonationWidget?: (
-        target?: string | HTMLIFrameElement,
-      ) => void;
+      resizeDonationWidget?: (target?: string | HTMLIFrameElement) => void;
     };
   }
 }
@@ -42,33 +40,9 @@ const TABS = [
   { id: "other", label: "Other Ways" },
 ] as const;
 
-const OTHER_WAYS = [
-  {
-    title: "LaunchGood",
-    detail: "Help buy land for the masjid in Melissa.",
-    href: LAUNCHGOOD_URL,
-    cta: "Give on LaunchGood →",
-  },
-  {
-    title: "GoFundMe",
-    detail: "Community giving page for the property campaign.",
-    href: GOFUNDME_URL,
-    cta: "Give on GoFundMe →",
-  },
-  {
-    title: "Facebook Donate",
-    detail: "Support the property campaign through Facebook.",
-    href: FACEBOOK_DONATE_URL,
-    cta: "Give on Facebook →",
-  },
-  {
-    title: "Amazon",
-    detail:
-      "Shop through our affiliate link at no extra cost; Amazon contributes a percentage of eligible purchases.",
-    href: AMAZON_AFFILIATE_URL,
-    cta: "Shop on Amazon →",
-  },
-] as const;
+function normalizeUrl(url: string) {
+  return url.trim().replace(/\/+$/, "").toLowerCase();
+}
 
 export type GiveTab = (typeof TABS)[number]["id"];
 
@@ -150,27 +124,74 @@ export default function DonationModal({
   const donorboxRef = useRef<HTMLIFrameElement>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [donorboxHeight, setDonorboxHeight] = useState(900);
-  const [fetchedCampaign, setFetchedCampaign] =
-    useState<CampaignProgress | null>(null);
+  const [activeCampaigns, setActiveCampaigns] = useState<ActiveCampaign[]>(
+    FALLBACK_ACTIVE_CAMPAIGNS,
+  );
+  const [campaignsLoaded, setCampaignsLoaded] = useState(false);
 
   useEffect(() => {
-    if (campaignProp || !open) return;
+    if (!open) return;
     let cancelled = false;
     getSanityClient()
-      .fetch<CampaignDocument | null>(FEATURED_CAMPAIGN_QUERY)
-      .then((document) => {
-        if (!cancelled) setFetchedCampaign(resolveCampaign(document));
+      .fetch<CampaignDocument[] | null>(ACTIVE_CAMPAIGNS_QUERY)
+      .then((documents) => {
+        if (!cancelled) {
+          setActiveCampaigns(resolveActiveCampaigns(documents));
+          setCampaignsLoaded(true);
+        }
       })
       .catch(() => {
-        if (!cancelled) setFetchedCampaign(null);
+        if (!cancelled) {
+          setActiveCampaigns(FALLBACK_ACTIVE_CAMPAIGNS);
+          setCampaignsLoaded(true);
+        }
       });
     return () => {
       cancelled = true;
     };
-  }, [campaignProp, open]);
+  }, [open]);
 
-  const campaign = campaignProp ?? fetchedCampaign;
-  const CAMPAIGN_ZEFFY_URL = campaign?.donationUrl || CAMPAIGN_ZEFFY_FALLBACK;
+  const featuredCampaign = useMemo(() => {
+    if (campaignProp !== undefined) return campaignProp;
+    if (!campaignsLoaded) return null;
+    const featured = activeCampaigns.find((item) => item.isFeatured);
+    return featured ? toCampaignProgress(featured) : null;
+  }, [activeCampaigns, campaignProp, campaignsLoaded]);
+
+  const zeffyCampaigns = useMemo(() => {
+    const items = [
+      {
+        id: "zeffy-ops",
+        title: "Operations",
+        detail: "Daily programs & running costs",
+        href: GENERAL_ZEFFY_URL,
+        cta: "Give to Operations ↗",
+      },
+    ];
+    const seen = new Set([normalizeUrl(GENERAL_ZEFFY_URL)]);
+    for (const item of activeCampaigns) {
+      if (item.platform.key !== "zeffy") continue;
+      const key = normalizeUrl(item.donationUrl);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      items.push({
+        id: item._id,
+        title: item.title,
+        detail: item.description || "0% platform fee campaign",
+        href: item.donationUrl,
+        cta: "Give via Zeffy ↗",
+      });
+    }
+    return items;
+  }, [activeCampaigns]);
+
+  const otherPlatformGroups = useMemo(
+    () =>
+      groupCampaignsByPlatform(
+        activeCampaigns.filter((item) => item.platform.key !== "zeffy"),
+      ),
+    [activeCampaigns],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -309,15 +330,14 @@ export default function DonationModal({
           })}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto bg-brand-bg p-4">
-          <CampaignProgressCard
-            compact
-            campaign={{
-              ...(campaign ?? FALLBACK_CAMPAIGN),
-              donationUrl: CAMPAIGN_ZEFFY_URL,
-            }}
-            onGive={onTab}
-          />
-          <div className="mt-3">
+          {featuredCampaign ? (
+            <CampaignProgressCard
+              compact
+              campaign={featuredCampaign}
+              onGive={onTab}
+            />
+          ) : null}
+          <div className={featuredCampaign ? "mt-3" : ""}>
             {tab === "card" ? (
               <div
                 role="tabpanel"
@@ -368,42 +388,27 @@ export default function DonationModal({
                   campaign.
                 </p>
                 <ul className="mt-6 space-y-3">
-                  <li className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-slate-900">
-                        Operations
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        Daily programs &amp; running costs
-                      </p>
-                    </div>
-                    <a
-                      href={GENERAL_ZEFFY_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#2B5865] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#234752]"
+                  {zeffyCampaigns.map((item) => (
+                    <li
+                      key={item.id}
+                      className="flex flex-wrap items-center justify-between gap-2"
                     >
-                      Give to Operations ↗
-                    </a>
-                  </li>
-                  <li className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-slate-900">
-                        Property Acquisition Fund
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        Land &amp; permanent facility campaign
-                      </p>
-                    </div>
-                    <a
-                      href={CAMPAIGN_ZEFFY_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#2B5865] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#234752]"
-                    >
-                      Give to Property ↗
-                    </a>
-                  </li>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-900">
+                          {item.title}
+                        </p>
+                        <p className="text-xs text-slate-500">{item.detail}</p>
+                      </div>
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#2B5865] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#234752]"
+                      >
+                        {item.cta}
+                      </a>
+                    </li>
+                  ))}
                 </ul>
               </div>
             ) : null}
@@ -462,27 +467,78 @@ export default function DonationModal({
                 aria-labelledby="give-tab-other"
                 className="space-y-3"
               >
-                {OTHER_WAYS.map((way) => (
-                  <div
-                    key={way.href}
-                    className="rounded-2xl border border-slate-200/80 bg-white p-4"
-                  >
-                    <h3 className="text-base font-bold text-slate-900">
-                      {way.title}
-                    </h3>
-                    <p className="mt-1 text-sm leading-6 text-slate-600">
-                      {way.detail}
-                    </p>
-                    <a
-                      href={way.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-3 inline-flex rounded-xl bg-brand-teal px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-brand-dark"
+                {otherPlatformGroups.map((group) => {
+                  const single =
+                    group.campaigns.length === 1 ? group.campaigns[0] : null;
+                  return (
+                    <div
+                      key={group.platform.key}
+                      className="rounded-2xl border border-slate-200/80 bg-white p-4"
                     >
-                      {way.cta}
-                    </a>
-                  </div>
-                ))}
+                      <h3 className="text-base font-bold text-slate-900">
+                        {group.platform.title}
+                      </h3>
+                      {single ? (
+                        <>
+                          <p className="mt-1 text-sm leading-6 text-slate-600">
+                            {single.description || single.title}
+                          </p>
+                          <a
+                            href={single.donationUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-3 inline-flex rounded-xl bg-brand-teal px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-brand-dark"
+                          >
+                            Give on {group.platform.title} →
+                          </a>
+                        </>
+                      ) : (
+                        <ul className="mt-3 space-y-2.5">
+                          {group.campaigns.map((item) => (
+                            <li
+                              key={item._id}
+                              className="flex flex-wrap items-center justify-between gap-2"
+                            >
+                              <div className="min-w-0">
+                                <p className="text-sm font-semibold text-slate-900">
+                                  {item.title}
+                                </p>
+                                {item.description ? (
+                                  <p className="line-clamp-1 text-xs text-slate-500">
+                                    {item.description}
+                                  </p>
+                                ) : null}
+                              </div>
+                              <a
+                                href={item.donationUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex shrink-0 rounded-xl bg-brand-teal px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:bg-brand-dark"
+                              >
+                                Give on {group.platform.title} →
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  );
+                })}
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-4">
+                  <h3 className="text-base font-bold text-slate-900">Amazon</h3>
+                  <p className="mt-1 text-sm leading-6 text-slate-600">
+                    Shop through our affiliate link at no extra cost; Amazon
+                    contributes a percentage of eligible purchases.
+                  </p>
+                  <a
+                    href={AMAZON_AFFILIATE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 inline-flex rounded-xl bg-brand-teal px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-brand-dark"
+                  >
+                    Shop on Amazon →
+                  </a>
+                </div>
               </div>
             ) : null}
           </div>
