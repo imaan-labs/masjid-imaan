@@ -287,7 +287,7 @@ export type CampaignProgress = {
 export type ActiveCampaign = {
   _id: string;
   title: string;
-  shortLabel: string;
+  shortLabel: string | null;
   description: string;
   deadline: string | null;
   goalAmount: number;
@@ -475,7 +475,7 @@ export function resolveActiveCampaigns(
     const shortLabel =
       typeof document.shortLabel === "string" && document.shortLabel.trim()
         ? document.shortLabel.trim()
-        : title;
+        : null;
     const description =
       typeof document.description === "string"
         ? document.description.trim()

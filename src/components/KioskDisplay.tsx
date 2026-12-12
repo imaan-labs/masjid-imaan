@@ -670,7 +670,7 @@ export default function KioskDisplay() {
       tiles.push({
         key: item._id,
         value: item.donationUrl,
-        label: `Zeffy • ${item.shortLabel}`,
+        label: item.shortLabel ? `Zeffy • ${item.shortLabel}` : "Zeffy",
       });
     }
 
@@ -687,7 +687,9 @@ export default function KioskDisplay() {
         tiles.push({
           key: item._id,
           value: item.donationUrl,
-          label: `${group.platform.title} • ${item.shortLabel}`,
+          label: item.shortLabel
+            ? `${group.platform.title} • ${item.shortLabel}`
+            : group.platform.title,
         });
       }
     }
