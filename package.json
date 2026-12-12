@@ -6,6 +6,7 @@
     "dev": "next dev",
     "studio": "sanity dev --port 3333",
     "seed": "node scripts/seed-sanity.mjs",
+    "seed:campaigns": "node scripts/seed-campaigns.mjs",
     "upload:gallery": "node scripts/upload-gallery.mjs",
     "build": "next build",
     "start": "next start",
