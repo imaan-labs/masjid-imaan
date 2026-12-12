@@ -46,8 +46,8 @@ function normalizeUrl(url: string) {
 export type GiveTab = (typeof TABS)[number]["id"];
 
 const zelleAccounts = [
-  { label: "Ops", email: "donate@imaanmasjid.org" },
-  { label: "Property Acquisition Fund", email: "helpbuild@imaanmasjid.org" },
+  { label: "Operations", email: "donate@imaanmasjid.org" },
+  { label: "Property Acquisition", email: "helpbuild@imaanmasjid.org" },
 ];
 
 type DonationContextValue = {
@@ -162,7 +162,7 @@ export default function DonationModal({
         title: "Operations",
         detail: "Daily programs & running costs",
         href: GENERAL_ZEFFY_URL,
-        cta: "Give to Operations ↗",
+        cta: "Give via Zeffy →",
       },
     ];
     const seen = new Set([normalizeUrl(GENERAL_ZEFFY_URL)]);
@@ -176,7 +176,7 @@ export default function DonationModal({
         title: item.title,
         detail: item.description || "0% platform fee campaign",
         href: item.donationUrl,
-        cta: "Give via Zeffy ↗",
+        cta: "Give via Zeffy →",
       });
     }
     return items;
@@ -343,8 +343,9 @@ export default function DonationModal({
                 className="rounded-2xl border border-slate-200/80 bg-white p-4"
               >
                 <p className="text-sm leading-6 text-slate-600">
-                  Give by debit, credit card, or ACH, or set up monthly support.
-                  The form stays on this page.
+                  Give by debit, credit card, or ACH, or set up monthly support
+                  for Operations or Property Acquisition. The form stays on this
+                  page.
                 </p>
                 <div className="mt-3 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50">
                   <iframe
@@ -380,9 +381,8 @@ export default function DonationModal({
                   One-time or recurring
                 </p>
                 <p className="mt-3 text-sm leading-6 text-slate-600">
-                  Zeffy covers the transaction fee, so every cent of your gift
-                  reaches the masjid. Choose operations or the property
-                  campaign.
+                  Covers transaction fees so every cent supports the masjid.
+                  Give once or set up recurring support.
                 </p>
                 <ul className="mt-6 space-y-3">
                   {zeffyCampaigns.map((item) => (

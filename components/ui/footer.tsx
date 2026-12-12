@@ -1,22 +1,83 @@
-import React from "react";
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import Logo from "@/public/images/logo.png";
 import { CalculationInfoButton } from "@/src/components/CalculationInfoModal";
 import {
+  ACTIVE_CAMPAIGNS_QUERY,
   AMAZON_AFFILIATE_URL,
-  CAMPAIGN_ZEFFY_URL,
   DONORBOX_URL,
-  FACEBOOK_DONATE_URL,
   GENERAL_ZEFFY_URL,
-  GOFUNDME_URL,
-  LAUNCHGOOD_URL,
+  getSanityClient,
+  groupCampaignsByPlatform,
+  resolveActiveCampaigns,
+  type ActiveCampaign,
+  type CampaignDocument,
 } from "@/src/lib/sanity";
 
 const WHATSAPP_FORM =
   "https://docs.google.com/forms/d/1aQT8UFFkeKrnGlhWZCJ5KrTdQM1OcqaGD5ijvXumkz8";
 
+function normalizeUrl(url: string) {
+  return url.trim().replace(/\/+$/, "").toLowerCase();
+}
+
 export default function Footer() {
+  const [campaigns, setCampaigns] = useState<ActiveCampaign[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getSanityClient()
+      .fetch<CampaignDocument[] | null>(ACTIVE_CAMPAIGNS_QUERY)
+      .then((documents) => {
+        if (!cancelled) setCampaigns(resolveActiveCampaigns(documents));
+      })
+      .catch(() => {
+        if (!cancelled) setCampaigns([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const campaignLinks = useMemo(() => {
+    const links: { id: string; label: string; href: string }[] = [];
+    const seen = new Set([normalizeUrl(GENERAL_ZEFFY_URL)]);
+
+    for (const item of campaigns) {
+      if (item.platform.key !== "zeffy") continue;
+      const urlKey = normalizeUrl(item.donationUrl);
+      if (seen.has(urlKey)) continue;
+      seen.add(urlKey);
+      links.push({
+        id: item._id,
+        label: item.shortLabel ? `Zeffy · ${item.shortLabel}` : "Zeffy",
+        href: item.donationUrl,
+      });
+    }
+
+    const otherGroups = groupCampaignsByPlatform(
+      campaigns.filter((item) => item.platform.key !== "zeffy"),
+    );
+    for (const group of otherGroups) {
+      for (const item of group.campaigns) {
+        const urlKey = normalizeUrl(item.donationUrl);
+        if (seen.has(urlKey)) continue;
+        seen.add(urlKey);
+        links.push({
+          id: item._id,
+          label: item.shortLabel
+            ? `${group.platform.title} · ${item.shortLabel}`
+            : group.platform.title,
+          href: item.donationUrl,
+        });
+      }
+    }
+
+    return links;
+  }, [campaigns]);
   return (
     <footer className="bg-brand-dark text-slate-100 print:hidden [&_a]:transition-all [&_a]:duration-200 [&_button]:transition-all [&_button]:duration-200">
       <div className="py-12 md:py-16">
@@ -143,46 +204,18 @@ export default function Footer() {
                       Zeffy · Operations
                     </a>
                   </li>
-                  <li className="mb-1">
-                    <a
-                      href={CAMPAIGN_ZEFFY_URL}
-                      className="text-emerald-50 hover:text-white"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Zeffy · Property
-                    </a>
-                  </li>
-                  <li className="mb-1">
-                    <a
-                      href={LAUNCHGOOD_URL}
-                      className="text-emerald-50 hover:text-white"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      LaunchGood
-                    </a>
-                  </li>
-                  <li className="mb-1">
-                    <a
-                      href={GOFUNDME_URL}
-                      className="text-emerald-50 hover:text-white"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      GoFundMe
-                    </a>
-                  </li>
-                  <li className="mb-1">
-                    <a
-                      href={FACEBOOK_DONATE_URL}
-                      className="text-emerald-50 hover:text-white"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Facebook Donate
-                    </a>
-                  </li>
+                  {campaignLinks.map((link) => (
+                    <li key={link.id} className="mb-1">
+                      <a
+                        href={link.href}
+                        className="text-emerald-50 hover:text-white"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
                   <li className="mb-1">
                     <a
                       href={AMAZON_AFFILIATE_URL}
@@ -317,11 +350,11 @@ export default function Footer() {
             <div className="text-emerald-100/70 text-sm mr-4">
               <CalculationInfoButton />
               <p className="mt-3">
-              &copy; IMAAN™ - All rights reserved. IMAAN is a tax-exempt
-              non-profit organization registered in the State of Texas, that has
-              been formed exclusively for community building, educational, and
-              religious purposes. It is registered with the Internal Revenue
-              Service under revenue code 501(c)(3).
+                &copy; IMAAN™ - All rights reserved. IMAAN is a tax-exempt
+                non-profit organization registered in the State of Texas, that
+                has been formed exclusively for community building, educational,
+                and religious purposes. It is registered with the Internal
+                Revenue Service under revenue code 501(c)(3).
               </p>
             </div>
           </div>

@@ -48,7 +48,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 const ZELLE_CARDS = [
   { label: "Operations & Sadaqah", email: "donate@imaanmasjid.org" },
-  { label: "Property Acquisition Fund", email: "helpbuild@imaanmasjid.org" },
+  { label: "Property Acquisition", email: "helpbuild@imaanmasjid.org" },
 ] as const;
 
 type DisplayFlyer = {
@@ -213,7 +213,9 @@ function moonLitPath(phaseAngle: number) {
   return `M ${top} A ${radius} ${radius} 0 0 0 ${bottom} A ${terminator} ${radius} 0 0 ${sweep} ${top} Z`;
 }
 
-function flyersFromHits(documents: FlyerHit[] | null | undefined): DisplayFlyer[] {
+function flyersFromHits(
+  documents: FlyerHit[] | null | undefined,
+): DisplayFlyer[] {
   return (documents ?? []).flatMap((document) => {
     const imageUrl = document.imageUrl?.trim();
     const title = document.title?.trim();

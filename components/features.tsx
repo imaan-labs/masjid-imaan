@@ -14,7 +14,7 @@ import {
 
 const zelleAccounts = [
   { label: "Operations", email: "donate@imaanmasjid.org" },
-  { label: "Property Acquisition Fund", email: "helpbuild@imaanmasjid.org" },
+  { label: "Property Acquisition", email: "helpbuild@imaanmasjid.org" },
 ];
 
 const cardClass =
@@ -126,7 +126,9 @@ export default function Features() {
             </h3>
             <p className="mt-1 text-sm font-medium text-slate-500">Donorbox</p>
             <p className="mt-3 flex-1 text-sm leading-6 text-slate-600">
-              Give immediately via debit/credit card or set up monthly support.
+              Give immediately via debit/credit card or ACH, or set up monthly
+              support — with options to direct your gift to Operations or
+              Property Acquisition.
             </p>
             <button
               type="button"

@@ -59,7 +59,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 const ZELLE_CARDS = [
   { label: "Operations & Sadaqah", email: "donate@imaanmasjid.org" },
-  { label: "Property Acquisition Fund", email: "helpbuild@imaanmasjid.org" },
+  { label: "Property Acquisition", email: "helpbuild@imaanmasjid.org" },
 ] as const;
 
 type KioskFlyer = {
