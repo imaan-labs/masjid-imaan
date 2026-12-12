@@ -235,7 +235,7 @@ const CAMPAIGN_FIELDS = `{
 
 export const FEATURED_CAMPAIGN_QUERY = `*[_type == "campaign" && !(_id in path("drafts.**")) && (!defined(status) || status == "active") && scope in ["masjid", "both"] && isFeatured == true] | order(coalesce(priority, 100) asc, _createdAt desc)[0]${CAMPAIGN_FIELDS}`;
 
-export const ACTIVE_CAMPAIGNS_QUERY = `*[_type == "campaign" && !(_id in path("drafts.**")) && scope in ["masjid", "both"]] | order(isFeatured desc, coalesce(priority, 100) asc, _createdAt desc)${CAMPAIGN_FIELDS}`;
+export const ACTIVE_CAMPAIGNS_QUERY = `*[_type == "campaign" && !(_id in path("drafts.**")) && (!defined(status) || status == "active") && scope in ["masjid", "both"]] | order(isFeatured desc, coalesce(priority, 100) asc, _createdAt desc)${CAMPAIGN_FIELDS}`;
 
 export type DonationPlatformDocument = {
   _id?: string | null;
@@ -409,85 +409,6 @@ export const FALLBACK_CAMPAIGN: CampaignProgress = {
   platformKey: "zeffy",
 };
 
-export const DEFAULT_SECONDARY_CAMPAIGNS: ActiveCampaign[] = [
-  {
-    _id: "default-launchgood-property",
-    title: "Help buy land for the masjid",
-    shortLabel: "Help buy land for the masjid",
-    description:
-      "Support the Melissa land purchase campaign through LaunchGood.",
-    deadline: null,
-    goalAmount: 0,
-    raisedAmount: 0,
-    showProgressBar: false,
-    donationUrl: LAUNCHGOOD_URL,
-    isFeatured: false,
-    showOnKiosk: true,
-    priority: 10,
-    platform: {
-      ...DEFAULT_PLATFORMS.launchgood,
-      badge: "Property Campaign",
-    },
-  },
-  {
-    _id: "default-gofundme-property",
-    title: "Community giving page",
-    shortLabel: "Community giving page",
-    description:
-      "Contribute through the GoFundMe campaign for the masjid property effort.",
-    deadline: null,
-    goalAmount: 0,
-    raisedAmount: 0,
-    showProgressBar: false,
-    donationUrl: GOFUNDME_URL,
-    isFeatured: false,
-    showOnKiosk: true,
-    priority: 20,
-    platform: {
-      ...DEFAULT_PLATFORMS.gofundme,
-      badge: "Property Campaign",
-    },
-  },
-  {
-    _id: "default-facebook-property",
-    title: "Give through Facebook",
-    shortLabel: "Give through Facebook",
-    description:
-      "Support the masjid property campaign with a Facebook donation.",
-    deadline: null,
-    goalAmount: 0,
-    raisedAmount: 0,
-    showProgressBar: false,
-    donationUrl: FACEBOOK_DONATE_URL,
-    isFeatured: false,
-    showOnKiosk: true,
-    priority: 30,
-    platform: {
-      ...DEFAULT_PLATFORMS.facebook,
-      badge: "Property Campaign",
-    },
-  },
-];
-
-export const FALLBACK_ACTIVE_CAMPAIGNS: ActiveCampaign[] = [
-  {
-    _id: "fallback-property-zeffy",
-    title: "Property Acquisition Fund",
-    shortLabel: "Property",
-    description: "Land & permanent facility campaign",
-    deadline: null,
-    goalAmount: 400000,
-    raisedAmount: 150000,
-    showProgressBar: true,
-    donationUrl: CAMPAIGN_ZEFFY_URL,
-    isFeatured: true,
-    showOnKiosk: true,
-    priority: 1,
-    platform: DEFAULT_PLATFORMS.zeffy,
-  },
-  ...DEFAULT_SECONDARY_CAMPAIGNS,
-];
-
 export function resolveCampaign(
   document: CampaignDocument | null | undefined,
 ): CampaignProgress {
@@ -541,21 +462,15 @@ export function resolveFeaturedCampaign(
 export function resolveActiveCampaigns(
   documents: CampaignDocument[] | null | undefined,
 ): ActiveCampaign[] {
-  const managedPlatforms = new Set<string>();
-  const active: ActiveCampaign[] = [];
-
-  for (const document of documents ?? []) {
+  return (documents ?? []).flatMap((document) => {
+    if (document.status === "inactive") return [];
+    const title =
+      typeof document.title === "string" ? document.title.trim() : "";
     const donationUrl =
       typeof document.donationUrl === "string"
         ? document.donationUrl.trim()
         : "";
-    const platform = resolveDonationPlatform(document.platform, donationUrl);
-    managedPlatforms.add(platform.key);
-
-    if (document.status === "inactive") continue;
-    const title =
-      typeof document.title === "string" ? document.title.trim() : "";
-    if (!title || !donationUrl) continue;
+    if (!title || !donationUrl) return [];
 
     const shortLabel =
       typeof document.shortLabel === "string" && document.shortLabel.trim()
@@ -574,32 +489,28 @@ export function resolveActiveCampaigns(
     const raisedAmount =
       typeof document.raisedAmount === "number" ? document.raisedAmount : 0;
     const isFeatured = document.isFeatured === true;
+    const platform = resolveDonationPlatform(document.platform, donationUrl);
 
-    active.push({
-      _id: document._id?.trim() || `${platform.key}-${donationUrl}`,
-      title,
-      shortLabel,
-      description,
-      deadline,
-      goalAmount,
-      raisedAmount,
-      showProgressBar:
-        isFeatured && document.showProgressBar !== false && goalAmount > 0,
-      donationUrl,
-      isFeatured,
-      showOnKiosk: document.showOnKiosk !== false,
-      priority: typeof document.priority === "number" ? document.priority : 100,
-      platform,
-    });
-  }
-
-  for (const fallback of DEFAULT_SECONDARY_CAMPAIGNS) {
-    if (!managedPlatforms.has(fallback.platform.key)) {
-      active.push(fallback);
-    }
-  }
-
-  return active;
+    return [
+      {
+        _id: document._id?.trim() || `${platform.key}-${donationUrl}`,
+        title,
+        shortLabel,
+        description,
+        deadline,
+        goalAmount,
+        raisedAmount,
+        showProgressBar:
+          isFeatured && document.showProgressBar !== false && goalAmount > 0,
+        donationUrl,
+        isFeatured,
+        showOnKiosk: document.showOnKiosk !== false,
+        priority:
+          typeof document.priority === "number" ? document.priority : 100,
+        platform,
+      },
+    ];
+  });
 }
 
 export function groupCampaignsByPlatform(

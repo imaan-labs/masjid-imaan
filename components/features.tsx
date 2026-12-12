@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useDonation } from "@/src/components/DonationModal";
 import {
   ACTIVE_CAMPAIGNS_QUERY,
-  FALLBACK_ACTIVE_CAMPAIGNS,
   GENERAL_ZEFFY_URL,
   getSanityClient,
   groupCampaignsByPlatform,
@@ -31,9 +30,7 @@ function normalizeUrl(url: string) {
 
 export default function Features() {
   const [copied, setCopied] = useState<string | null>(null);
-  const [campaigns, setCampaigns] = useState<ActiveCampaign[]>(
-    FALLBACK_ACTIVE_CAMPAIGNS,
-  );
+  const [campaigns, setCampaigns] = useState<ActiveCampaign[]>([]);
   const { openGive } = useDonation();
 
   useEffect(() => {
@@ -44,7 +41,7 @@ export default function Features() {
         if (!cancelled) setCampaigns(resolveActiveCampaigns(documents));
       })
       .catch(() => {
-        if (!cancelled) setCampaigns(FALLBACK_ACTIVE_CAMPAIGNS);
+        if (!cancelled) setCampaigns([]);
       });
     return () => {
       cancelled = true;
