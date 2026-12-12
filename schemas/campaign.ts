@@ -16,7 +16,7 @@ export default defineType({
       title: "Short Label (Kiosk QR)",
       type: "string",
       description:
-        'Optional compact label for Kiosk QR tiles (e.g., "Property", "Iftar"). Defaults to Title.',
+        'Optional compact label for Kiosk QR tiles (e.g., "Property", "Iftar"). Leave blank to show only the platform name.',
     }),
     defineField({
       name: "platform",
