@@ -684,15 +684,10 @@ export default function KioskDisplay() {
         const urlKey = normalizeUrl(item.donationUrl);
         if (seen.has(urlKey)) continue;
         seen.add(urlKey);
-        const hasCustomShort = item.shortLabel !== item.title;
-        const label =
-          group.campaigns.length > 1 || hasCustomShort
-            ? `${group.platform.title} • ${item.shortLabel}`
-            : group.platform.title;
         tiles.push({
           key: item._id,
           value: item.donationUrl,
-          label,
+          label: `${group.platform.title} • ${item.shortLabel}`,
         });
       }
     }
