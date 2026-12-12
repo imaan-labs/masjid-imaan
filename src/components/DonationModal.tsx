@@ -14,7 +14,6 @@ import {
   ACTIVE_CAMPAIGNS_QUERY,
   AMAZON_AFFILIATE_URL,
   DONORBOX_EMBED_URL,
-  FALLBACK_ACTIVE_CAMPAIGNS,
   GENERAL_ZEFFY_URL,
   getSanityClient,
   groupCampaignsByPlatform,
@@ -124,9 +123,7 @@ export default function DonationModal({
   const donorboxRef = useRef<HTMLIFrameElement>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [donorboxHeight, setDonorboxHeight] = useState(900);
-  const [activeCampaigns, setActiveCampaigns] = useState<ActiveCampaign[]>(
-    FALLBACK_ACTIVE_CAMPAIGNS,
-  );
+  const [activeCampaigns, setActiveCampaigns] = useState<ActiveCampaign[]>([]);
   const [campaignsLoaded, setCampaignsLoaded] = useState(false);
 
   useEffect(() => {
@@ -142,7 +139,7 @@ export default function DonationModal({
       })
       .catch(() => {
         if (!cancelled) {
-          setActiveCampaigns(FALLBACK_ACTIVE_CAMPAIGNS);
+          setActiveCampaigns([]);
           setCampaignsLoaded(true);
         }
       });

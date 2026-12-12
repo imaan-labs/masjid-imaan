@@ -23,7 +23,6 @@ import { monthExpectation, moonSummary } from "@/src/lib/lunar/hilalWatch";
 import {
   ACTIVE_CAMPAIGNS_QUERY,
   DONORBOX_URL,
-  FALLBACK_ACTIVE_CAMPAIGNS,
   GENERAL_ZEFFY_URL,
   PRAYER_SETTINGS_QUERY,
   flyersQuery,
@@ -451,9 +450,7 @@ export default function KioskDisplay() {
   const [settings, setSettings] = useState<PrayerSettings | null>(null);
   const [flyers, setFlyers] = useState<KioskFlyer[]>([]);
   const [flyersReady, setFlyersReady] = useState(false);
-  const [activeCampaigns, setActiveCampaigns] = useState<ActiveCampaign[]>(
-    FALLBACK_ACTIVE_CAMPAIGNS,
-  );
+  const [activeCampaigns, setActiveCampaigns] = useState<ActiveCampaign[]>([]);
   const [campaign, setCampaign] = useState<CampaignProgress | null>(null);
   const [index, setIndex] = useState(0);
   const [opacity, setOpacity] = useState(1);
