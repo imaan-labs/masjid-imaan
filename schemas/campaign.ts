@@ -12,6 +12,53 @@ export default defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: "shortLabel",
+      title: "Short Label (Kiosk QR)",
+      type: "string",
+      description:
+        'Optional compact label for Kiosk QR tiles (e.g., "Property", "Iftar"). Defaults to Title.',
+    }),
+    defineField({
+      name: "platform",
+      title: "Platform",
+      type: "reference",
+      to: [{ type: "donationPlatform" }],
+      description:
+        "Choose a donation platform, or create/remove platforms under Donation Platform.",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "status",
+      title: "Campaign Status",
+      type: "string",
+      options: {
+        list: [
+          { title: "Active (Visible on Website & Kiosk)", value: "active" },
+          { title: "Inactive (Hidden / Archived in CMS)", value: "inactive" },
+        ],
+        layout: "radio",
+      },
+      initialValue: "active",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "showOnKiosk",
+      title: "Show on Kiosk",
+      type: "boolean",
+      description:
+        "Display a QR code for this campaign in the Masjid Kiosk Ways to Give panel.",
+      initialValue: true,
+    }),
+    defineField({
+      name: "priority",
+      title: "Display Priority (Lower = Higher Up)",
+      type: "number",
+      description:
+        "Set a lower number (e.g., 1, 2, 3) to list this campaign first within its platform and on the Kiosk. Default is 100.",
+      initialValue: 100,
+      validation: (rule) => rule.integer().min(0),
+    }),
+    defineField({
       name: "description",
       title: "Description",
       type: "text",
@@ -58,7 +105,7 @@ export default defineType({
       title: "Show Progress Bar",
       type: "boolean",
       description:
-        "Publish the manual totals on the website. Turn this off to keep those figures private.",
+        "Publish the manual totals on the website when Featured is enabled. Turn this off to keep those figures private.",
       initialValue: true,
     }),
     defineField({
@@ -71,7 +118,27 @@ export default defineType({
       name: "isFeatured",
       title: "Featured",
       type: "boolean",
+      description:
+        "Only the featured campaign displays the progress bar banner on the website and kiosk.",
       initialValue: false,
     }),
   ],
+  preview: {
+    select: {
+      title: "title",
+      platformTitle: "platform.title",
+      status: "status",
+      isFeatured: "isFeatured",
+      priority: "priority",
+    },
+    prepare({ title, platformTitle, status, isFeatured, priority }) {
+      const state = status === "inactive" ? "[INACTIVE]" : "[ACTIVE]";
+      const featured = isFeatured ? " ★ Featured" : "";
+      const platform = platformTitle ? ` · ${platformTitle}` : "";
+      return {
+        title: title || "Untitled campaign",
+        subtitle: `[#${priority ?? 100}] ${state}${platform}${featured}`,
+      };
+    },
+  },
 });

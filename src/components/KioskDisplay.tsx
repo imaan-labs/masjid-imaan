@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -20,33 +21,23 @@ import { MELISSA } from "@/src/lib/melissa";
 import { hijriFromDate, hijriLabel } from "@/src/lib/lunar/calendarData";
 import { monthExpectation, moonSummary } from "@/src/lib/lunar/hilalWatch";
 import {
-  CAMPAIGN_ZEFFY_URL,
+  ACTIVE_CAMPAIGNS_QUERY,
   DONORBOX_URL,
-  FACEBOOK_DONATE_URL,
+  FALLBACK_ACTIVE_CAMPAIGNS,
   GENERAL_ZEFFY_URL,
-  GOFUNDME_URL,
-  LAUNCHGOOD_URL,
   PRAYER_SETTINGS_QUERY,
   flyersQuery,
   getSanityClient,
-  resolveCampaign,
+  groupCampaignsByPlatform,
+  resolveActiveCampaigns,
   resolvePrayerSettings,
+  toCampaignProgress,
+  type ActiveCampaign,
   type CampaignDocument,
   type CampaignProgress,
   type FlyerDocument,
   type PrayerSettings,
 } from "@/src/lib/sanity";
-const KIOSK_CAMPAIGN_QUERY = `*[_type == "campaign" && !(_id in path("drafts.**")) && scope in ["masjid", "both"]] | order(isFeatured desc, _createdAt desc)[0]{
-  _id,
-  title,
-  description,
-  deadline,
-  goalAmount,
-  raisedAmount,
-  showProgressBar,
-  isFeatured,
-  donationUrl
-}`;
 const REFRESH_MS = 300_000;
 const SLIDE_MS = 60_000;
 const RELOAD_CHECK_MS = 15_000;
@@ -191,7 +182,8 @@ function prayerWindows(
   nextFajr: Date,
 ) {
   const midnight = new Date(
-    times.maghrib.getTime() + (nextFajr.getTime() - times.maghrib.getTime()) / 2,
+    times.maghrib.getTime() +
+      (nextFajr.getTime() - times.maghrib.getTime()) / 2,
   );
   const standardAsr = formatTime(times.asr);
   const hanafiAsr = formatTime(timesHanafi.asr);
@@ -447,7 +439,7 @@ function QrTile({
         role="img"
         aria-label={label}
       />
-      <p className="mt-[clamp(0.15rem,0.4vh,0.35rem)] whitespace-nowrap text-center text-[clamp(0.56rem,0.75vh,0.7rem)] font-bold leading-tight text-slate-700">
+      <p className="mt-[clamp(0.15rem,0.4vh,0.35rem)] truncate text-center text-[clamp(0.56rem,0.75vh,0.7rem)] font-bold leading-tight text-slate-700">
         {label}
       </p>
     </div>
@@ -459,7 +451,9 @@ export default function KioskDisplay() {
   const [settings, setSettings] = useState<PrayerSettings | null>(null);
   const [flyers, setFlyers] = useState<KioskFlyer[]>([]);
   const [flyersReady, setFlyersReady] = useState(false);
-  const [zeffyUrl, setZeffyUrl] = useState(CAMPAIGN_ZEFFY_URL);
+  const [activeCampaigns, setActiveCampaigns] = useState<ActiveCampaign[]>(
+    FALLBACK_ACTIVE_CAMPAIGNS,
+  );
   const [campaign, setCampaign] = useState<CampaignProgress | null>(null);
   const [index, setIndex] = useState(0);
   const [opacity, setOpacity] = useState(1);
@@ -551,17 +545,16 @@ export default function KioskDisplay() {
       Promise.all([
         client.fetch<Partial<PrayerSettings> | null>(PRAYER_SETTINGS_QUERY),
         client.fetch<FlyerDocument[] | null>(flyersQuery),
-        client.fetch<CampaignDocument | null>(KIOSK_CAMPAIGN_QUERY),
+        client.fetch<CampaignDocument[] | null>(ACTIVE_CAMPAIGNS_QUERY),
       ])
-        .then(([settingsDoc, flyerDocs, campaignDoc]) => {
+        .then(([settingsDoc, flyerDocs, campaignDocs]) => {
           if (cancelled) return;
           setSettings(resolvePrayerSettings(settingsDoc));
           setFlyers(flyersFromHits(flyerDocs));
-          const resolved = campaignDoc?.title?.trim()
-            ? resolveCampaign(campaignDoc)
-            : null;
-          setCampaign(resolved);
-          setZeffyUrl(resolved?.donationUrl?.trim() || CAMPAIGN_ZEFFY_URL);
+          const resolvedList = resolveActiveCampaigns(campaignDocs);
+          setActiveCampaigns(resolvedList);
+          const featured = resolvedList.find((item) => item.isFeatured);
+          setCampaign(featured ? toCampaignProgress(featured) : null);
           setFlyersReady(true);
         })
         .catch(() => {
@@ -635,10 +628,15 @@ export default function KioskDisplay() {
     const origin = brandPoint.current;
     brandPoint.current = null;
     if (!origin || exitOpen) return;
-    const moved = Math.hypot(event.clientX - origin.x, event.clientY - origin.y);
+    const moved = Math.hypot(
+      event.clientX - origin.x,
+      event.clientY - origin.y,
+    );
     if (moved > 24) return;
     const nowMs = Date.now();
-    const recent = exitTaps.current.filter((stamp) => nowMs - stamp < EXIT_WINDOW_MS);
+    const recent = exitTaps.current.filter(
+      (stamp) => nowMs - stamp < EXIT_WINDOW_MS,
+    );
     recent.push(nowMs);
     exitTaps.current = recent;
     if (recent.length < EXIT_TAPS) return;
@@ -649,12 +647,68 @@ export default function KioskDisplay() {
 
   const swipe = (direction: 1 | -1) => {
     if (flyers.length < 2) return;
-    setIndex((current) => (current + direction + flyers.length) % flyers.length);
+    setIndex(
+      (current) => (current + direction + flyers.length) % flyers.length,
+    );
     setStartedAt(Date.now());
   };
 
   const schedule = settings ?? resolvePrayerSettings(null);
   const activeFlyer = flyers[index] ?? null;
+
+  const kioskQrTiles = useMemo(() => {
+    const normalizeUrl = (url: string) =>
+      url.trim().replace(/\/+$/, "").toLowerCase();
+    const tiles: { key: string; value: string; label: string }[] = [
+      { key: "zeffy-ops", value: GENERAL_ZEFFY_URL, label: "Zeffy • Ops" },
+    ];
+    const seen = new Set([normalizeUrl(GENERAL_ZEFFY_URL)]);
+    const kioskCampaigns = activeCampaigns.filter((item) => item.showOnKiosk);
+
+    for (const item of kioskCampaigns) {
+      if (item.platform.key !== "zeffy") continue;
+      const urlKey = normalizeUrl(item.donationUrl);
+      if (seen.has(urlKey)) continue;
+      seen.add(urlKey);
+      tiles.push({
+        key: item._id,
+        value: item.donationUrl,
+        label: `Zeffy • ${item.shortLabel}`,
+      });
+    }
+
+    tiles.push({ key: "donorbox", value: DONORBOX_URL, label: "Donorbox" });
+
+    const otherGroups = groupCampaignsByPlatform(
+      kioskCampaigns.filter((item) => item.platform.key !== "zeffy"),
+    );
+    for (const group of otherGroups) {
+      for (const item of group.campaigns) {
+        const urlKey = normalizeUrl(item.donationUrl);
+        if (seen.has(urlKey)) continue;
+        seen.add(urlKey);
+        const hasCustomShort = item.shortLabel !== item.title;
+        const label =
+          group.campaigns.length > 1 || hasCustomShort
+            ? `${group.platform.title} • ${item.shortLabel}`
+            : group.platform.title;
+        tiles.push({
+          key: item._id,
+          value: item.donationUrl,
+          label,
+        });
+      }
+    }
+
+    return tiles;
+  }, [activeCampaigns]);
+
+  const qrGridClass =
+    kioskQrTiles.length <= 2
+      ? "grid-cols-2"
+      : kioskQrTiles.length <= 6
+        ? "grid-cols-3"
+        : "grid-cols-4";
 
   let board: {
     rows: {
@@ -884,13 +938,16 @@ export default function KioskDisplay() {
             </p>
             <div className="mt-[clamp(0.35rem,0.9vh,0.75rem)] flex min-h-0 flex-1 flex-col justify-between gap-[clamp(0.35rem,1vh,0.85rem)]">
               <div className="flex min-h-0 flex-1 flex-col justify-center gap-[clamp(0.4rem,1.1vh,0.9rem)]">
-                <div className="grid min-w-0 grid-cols-3 items-end gap-[clamp(0.4rem,1vw,0.85rem)] gap-y-[clamp(0.35rem,0.9vh,0.7rem)]">
-                  <QrTile value={GENERAL_ZEFFY_URL} label="Zeffy • Ops" />
-                  <QrTile value={zeffyUrl} label="Zeffy • Property" />
-                  <QrTile value={DONORBOX_URL} label="Donorbox" />
-                  <QrTile value={LAUNCHGOOD_URL} label="LaunchGood" />
-                  <QrTile value={GOFUNDME_URL} label="GoFundMe" />
-                  <QrTile value={FACEBOOK_DONATE_URL} label="Facebook" />
+                <div
+                  className={`grid min-w-0 ${qrGridClass} items-end gap-[clamp(0.4rem,1vw,0.85rem)] gap-y-[clamp(0.35rem,0.9vh,0.7rem)]`}
+                >
+                  {kioskQrTiles.map((tile) => (
+                    <QrTile
+                      key={tile.key}
+                      value={tile.value}
+                      label={tile.label}
+                    />
+                  ))}
                 </div>
                 <div className="flex min-w-0 items-stretch gap-[clamp(0.4rem,1vw,0.75rem)]">
                   <p className="shrink-0 self-center text-[clamp(0.56rem,0.75vh,0.7rem)] font-bold uppercase tracking-wider text-[#2E6575]">

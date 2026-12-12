@@ -208,30 +208,68 @@ export function galleryCategoryLabel(category: string | null | undefined) {
   );
 }
 
-export const FEATURED_CAMPAIGN_QUERY = `*[_type == "campaign" && !(_id in path("drafts.**")) && scope in ["masjid", "both"] && isFeatured == true] | order(_createdAt desc)[0]{
+const CAMPAIGN_FIELDS = `{
   _id,
   title,
+  shortLabel,
   description,
   deadline,
   scope,
+  status,
+  showOnKiosk,
+  priority,
   goalAmount,
   raisedAmount,
   showProgressBar,
   donationUrl,
-  isFeatured
+  isFeatured,
+  "platform": platform->{
+    _id,
+    title,
+    "slug": slug.current,
+    subtitle,
+    badge,
+    order
+  }
 }`;
+
+export const FEATURED_CAMPAIGN_QUERY = `*[_type == "campaign" && !(_id in path("drafts.**")) && (!defined(status) || status == "active") && scope in ["masjid", "both"] && isFeatured == true] | order(coalesce(priority, 100) asc, _createdAt desc)[0]${CAMPAIGN_FIELDS}`;
+
+export const ACTIVE_CAMPAIGNS_QUERY = `*[_type == "campaign" && !(_id in path("drafts.**")) && (!defined(status) || status == "active") && scope in ["masjid", "both"]] | order(isFeatured desc, coalesce(priority, 100) asc, _createdAt desc)${CAMPAIGN_FIELDS}`;
+
+export type DonationPlatformDocument = {
+  _id?: string | null;
+  title?: string | null;
+  slug?: string | null;
+  subtitle?: string | null;
+  badge?: string | null;
+  order?: number | null;
+};
+
+export type DonationPlatform = {
+  key: string;
+  title: string;
+  subtitle: string;
+  badge: string;
+  order: number;
+};
 
 export type CampaignDocument = {
   _id?: string | null;
   title?: string | null;
+  shortLabel?: string | null;
   description?: string | null;
   deadline?: string | null;
   scope?: string | null;
+  status?: string | null;
+  showOnKiosk?: boolean | null;
+  priority?: number | null;
   goalAmount?: number | null;
   raisedAmount?: number | null;
   showProgressBar?: boolean | null;
   donationUrl?: string | null;
   isFeatured?: boolean | null;
+  platform?: DonationPlatformDocument | null;
 };
 
 export type CampaignProgress = {
@@ -242,6 +280,29 @@ export type CampaignProgress = {
   raisedAmount: number;
   showProgressBar: boolean;
   donationUrl: string | null;
+  platformTitle: string;
+  platformKey: string;
+};
+
+export type ActiveCampaign = {
+  _id: string;
+  title: string;
+  shortLabel: string;
+  description: string;
+  deadline: string | null;
+  goalAmount: number;
+  raisedAmount: number;
+  showProgressBar: boolean;
+  donationUrl: string;
+  isFeatured: boolean;
+  showOnKiosk: boolean;
+  priority: number;
+  platform: DonationPlatform;
+};
+
+export type PlatformCampaignGroup = {
+  platform: DonationPlatform;
+  campaigns: ActiveCampaign[];
 };
 
 export const CAMPAIGN_ZEFFY_URL =
@@ -252,8 +313,7 @@ export const GENERAL_ZEFFY_URL =
 
 export const DONORBOX_URL = "https://donorbox.org/donate-to-imaan";
 
-export const DONORBOX_EMBED_URL =
-  "https://donorbox.org/embed/donate-to-imaan";
+export const DONORBOX_EMBED_URL = "https://donorbox.org/embed/donate-to-imaan";
 
 export const LAUNCHGOOD_URL =
   "https://www.launchgood.com/v4/campaign/help_buying_a_land_for_masjid_in_melissa_tx";
@@ -267,6 +327,76 @@ export const FACEBOOK_DONATE_URL =
 export const AMAZON_AFFILIATE_URL =
   "https://www.amazon.com/?&_encoding=UTF8&tag=imaan0bd-20&linkCode=ur2&linkId=c88e3ca8a369dd52a5e841cb314bc535&camp=1789&creative=9325";
 
+const DEFAULT_PLATFORMS: Record<string, DonationPlatform> = {
+  zeffy: {
+    key: "zeffy",
+    title: "Zeffy",
+    subtitle: "0% platform fee · One-time or recurring",
+    badge: "Recommended • 100% to Masjid",
+    order: 1,
+  },
+  launchgood: {
+    key: "launchgood",
+    title: "LaunchGood",
+    subtitle: "Community fundraising campaign",
+    badge: "Campaign",
+    order: 2,
+  },
+  gofundme: {
+    key: "gofundme",
+    title: "GoFundMe",
+    subtitle: "Community giving page",
+    badge: "Campaign",
+    order: 3,
+  },
+  facebook: {
+    key: "facebook",
+    title: "Facebook",
+    subtitle: "Give through Facebook",
+    badge: "Campaign",
+    order: 4,
+  },
+};
+
+function normalizePlatformKey(value: string) {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function inferPlatformKeyFromUrl(url: string | null | undefined): string {
+  const lower = (url ?? "").toLowerCase();
+  if (lower.includes("launchgood.com")) return "launchgood";
+  if (lower.includes("gofundme.com")) return "gofundme";
+  if (lower.includes("facebook.com") || lower.includes("fb.com")) {
+    return "facebook";
+  }
+  return "zeffy";
+}
+
+export function resolveDonationPlatform(
+  platform: DonationPlatformDocument | null | undefined,
+  donationUrl?: string | null,
+): DonationPlatform {
+  const rawKey = platform?.slug?.trim() || platform?.title?.trim() || "";
+  const key = rawKey
+    ? normalizePlatformKey(rawKey)
+    : inferPlatformKeyFromUrl(donationUrl);
+  const preset = DEFAULT_PLATFORMS[key];
+  const title =
+    platform?.title?.trim() || preset?.title || (rawKey ? rawKey : "Zeffy");
+  const subtitle =
+    platform?.subtitle?.trim() || preset?.subtitle || `Give via ${title}`;
+  const badge = platform?.badge?.trim() || preset?.badge || "Campaign";
+  const order =
+    typeof platform?.order === "number"
+      ? platform.order
+      : (preset?.order ?? 100);
+  return { key, title, subtitle, badge, order };
+}
+
 export const FALLBACK_CAMPAIGN: CampaignProgress = {
   title: "Phase 2 Building & Property Expansion Fund",
   description: "",
@@ -275,7 +405,27 @@ export const FALLBACK_CAMPAIGN: CampaignProgress = {
   raisedAmount: 150000,
   showProgressBar: true,
   donationUrl: CAMPAIGN_ZEFFY_URL,
+  platformTitle: "Zeffy",
+  platformKey: "zeffy",
 };
+
+export const FALLBACK_ACTIVE_CAMPAIGNS: ActiveCampaign[] = [
+  {
+    _id: "fallback-property-zeffy",
+    title: "Property Acquisition Fund",
+    shortLabel: "Property",
+    description: "Land & permanent facility campaign",
+    deadline: null,
+    goalAmount: 400000,
+    raisedAmount: 150000,
+    showProgressBar: true,
+    donationUrl: CAMPAIGN_ZEFFY_URL,
+    isFeatured: true,
+    showOnKiosk: true,
+    priority: 1,
+    platform: DEFAULT_PLATFORMS.zeffy,
+  },
+];
 
 export function resolveCampaign(
   document: CampaignDocument | null | undefined,
@@ -295,17 +445,128 @@ export function resolveCampaign(
     typeof document?.deadline === "string" && document.deadline.trim()
       ? document.deadline.trim()
       : null;
+  const donationUrl =
+    typeof document?.donationUrl === "string" && document.donationUrl.trim()
+      ? document.donationUrl.trim()
+      : null;
+  const platform = resolveDonationPlatform(document?.platform, donationUrl);
   return {
     title,
     description,
     deadline,
     goalAmount,
     raisedAmount,
-    showProgressBar: document?.showProgressBar !== false && goalAmount > 0,
-    donationUrl:
-      typeof document?.donationUrl === "string" && document.donationUrl.trim()
+    showProgressBar:
+      document?.isFeatured === true &&
+      document?.showProgressBar !== false &&
+      goalAmount > 0,
+    donationUrl,
+    platformTitle: platform.title,
+    platformKey: platform.key,
+  };
+}
+
+export function resolveFeaturedCampaign(
+  document: CampaignDocument | null | undefined,
+): CampaignProgress | null {
+  if (!document) return null;
+  if (document.status === "inactive") return null;
+  if (document.isFeatured !== true) return null;
+  const title = typeof document.title === "string" ? document.title.trim() : "";
+  if (!title) return null;
+  return resolveCampaign(document);
+}
+
+export function resolveActiveCampaigns(
+  documents: CampaignDocument[] | null | undefined,
+): ActiveCampaign[] {
+  return (documents ?? []).flatMap((document) => {
+    if (document.status === "inactive") return [];
+    const title =
+      typeof document.title === "string" ? document.title.trim() : "";
+    const donationUrl =
+      typeof document.donationUrl === "string"
         ? document.donationUrl.trim()
-        : null,
+        : "";
+    if (!title || !donationUrl) return [];
+
+    const shortLabel =
+      typeof document.shortLabel === "string" && document.shortLabel.trim()
+        ? document.shortLabel.trim()
+        : title;
+    const description =
+      typeof document.description === "string"
+        ? document.description.trim()
+        : "";
+    const deadline =
+      typeof document.deadline === "string" && document.deadline.trim()
+        ? document.deadline.trim()
+        : null;
+    const goalAmount =
+      typeof document.goalAmount === "number" ? document.goalAmount : 0;
+    const raisedAmount =
+      typeof document.raisedAmount === "number" ? document.raisedAmount : 0;
+    const isFeatured = document.isFeatured === true;
+    const platform = resolveDonationPlatform(document.platform, donationUrl);
+
+    return [
+      {
+        _id: document._id?.trim() || `${platform.key}-${donationUrl}`,
+        title,
+        shortLabel,
+        description,
+        deadline,
+        goalAmount,
+        raisedAmount,
+        showProgressBar:
+          isFeatured && document.showProgressBar !== false && goalAmount > 0,
+        donationUrl,
+        isFeatured,
+        showOnKiosk: document.showOnKiosk !== false,
+        priority:
+          typeof document.priority === "number" ? document.priority : 100,
+        platform,
+      },
+    ];
+  });
+}
+
+export function groupCampaignsByPlatform(
+  campaigns: ActiveCampaign[],
+): PlatformCampaignGroup[] {
+  const groups = new Map<string, PlatformCampaignGroup>();
+
+  for (const campaign of campaigns) {
+    const existing = groups.get(campaign.platform.key);
+    if (existing) {
+      existing.campaigns.push(campaign);
+    } else {
+      groups.set(campaign.platform.key, {
+        platform: campaign.platform,
+        campaigns: [campaign],
+      });
+    }
+  }
+
+  return Array.from(groups.values()).sort((a, b) => {
+    if (a.platform.order !== b.platform.order) {
+      return a.platform.order - b.platform.order;
+    }
+    return a.platform.title.localeCompare(b.platform.title);
+  });
+}
+
+export function toCampaignProgress(campaign: ActiveCampaign): CampaignProgress {
+  return {
+    title: campaign.title,
+    description: campaign.description,
+    deadline: campaign.deadline,
+    goalAmount: campaign.goalAmount,
+    raisedAmount: campaign.raisedAmount,
+    showProgressBar: campaign.showProgressBar,
+    donationUrl: campaign.donationUrl,
+    platformTitle: campaign.platform.title,
+    platformKey: campaign.platform.key,
   };
 }
 

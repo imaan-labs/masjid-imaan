@@ -47,7 +47,51 @@ function slug(value) {
     .replace(/^-|-$/g, "");
 }
 
+const donationPlatforms = [
+  {
+    id: "donationPlatform-zeffy",
+    title: "Zeffy",
+    slug: "zeffy",
+    subtitle: "0% platform fee · One-time or recurring",
+    badge: "Recommended • 100% to Masjid",
+    order: 1,
+  },
+  {
+    id: "donationPlatform-launchgood",
+    title: "LaunchGood",
+    slug: "launchgood",
+    subtitle: "Help buy land for the masjid",
+    badge: "Campaign",
+    order: 2,
+  },
+  {
+    id: "donationPlatform-gofundme",
+    title: "GoFundMe",
+    slug: "gofundme",
+    subtitle: "Community giving page",
+    badge: "Campaign",
+    order: 3,
+  },
+  {
+    id: "donationPlatform-facebook",
+    title: "Facebook",
+    slug: "facebook",
+    subtitle: "Give through Facebook",
+    badge: "Campaign",
+    order: 4,
+  },
+];
+
 const documents = [
+  ...donationPlatforms.map((platform) => ({
+    _id: platform.id,
+    _type: "donationPlatform",
+    title: platform.title,
+    slug: { _type: "slug", current: platform.slug },
+    subtitle: platform.subtitle,
+    badge: platform.badge,
+    order: platform.order,
+  })),
   ...boardMembers.map((member) => ({
     _id: `boardMember-${slug(member.name)}`,
     _type: "boardMember",
@@ -59,6 +103,10 @@ const documents = [
     _id: "general-sadaqah-campaign",
     _type: "campaign",
     title: "General Sadaqah & Capital Building Fund",
+    platform: { _type: "reference", _ref: "donationPlatform-zeffy" },
+    status: "active",
+    showOnKiosk: true,
+    priority: 1,
     scope: "both",
     goalAmount: 100000,
     raisedAmount: 25000,
