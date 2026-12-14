@@ -13,6 +13,7 @@ import CalendarEventsCard from "@/src/components/CalendarEventsCard";
 import ProgramsAndServices from "@/src/components/ProgramsAndServices";
 import GalleryCarousel from "@/src/components/GalleryCarousel";
 import CampaignProgressCard from "@/src/components/CampaignProgressCard";
+import ContactCard from "@/src/components/ContactCard";
 
 export default function Home() {
   return (
@@ -45,6 +46,7 @@ export default function Home() {
       </section>
       <Features />
       <GalleryCarousel />
+      <ContactCard />
     </>
   );
 }

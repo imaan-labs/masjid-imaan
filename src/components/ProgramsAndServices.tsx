@@ -1,8 +1,5 @@
 import Link from "next/link";
 
-const WHATSAPP_FORM =
-  "https://docs.google.com/forms/d/1aQT8UFFkeKrnGlhWZCJ5KrTdQM1OcqaGD5ijvXumkz8";
-
 const programs = [
   {
     id: "aalim-sessions",
@@ -54,17 +51,10 @@ const utilities = [
     href: "/excuse-letters",
     badge: "📄 Print / PDF",
     title: "Excuse Letters",
-    description: "Eid, Ramadan, and Jumu'ah letters for school and work.",
+    description:
+      "Create printable Eid, Ramadan, and Jumu'ah excuse letters for school and work.",
     action: "Generate Letters →",
     external: false,
-  },
-  {
-    href: WHATSAPP_FORM,
-    badge: "💬 Verified Group",
-    title: "Official WhatsApp",
-    description: "Complete quick verification to join the announcement group.",
-    action: "Request Invite ↗",
-    external: true,
   },
 ];
 
@@ -126,10 +116,10 @@ export default function ProgramsAndServices() {
           ))}
         </ul>
 
-        <ul className="mt-4 grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
+        <ul className="mt-4 grid grid-cols-1 gap-4 pt-2">
           {utilities.map((item) => (
             <li key={item.title}>
-              <article className="flex h-full flex-col rounded-3xl border border-slate-200/80 bg-white p-4 text-slate-900 shadow-sm">
+              <article className="flex h-full flex-col rounded-3xl border border-slate-200/80 bg-white p-6 text-slate-900 shadow-sm transition-all duration-300 hover:border-slate-300 hover:shadow-xl">
                 <p className="w-fit rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-bold text-slate-800">
                   {item.badge}
                 </p>

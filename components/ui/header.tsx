@@ -38,8 +38,7 @@ export default function Header() {
   useEffect(() => {
     if (!moreOpen) return;
     const onPointerDown = (event: MouseEvent) => {
-      if (!moreRef.current?.contains(event.target as Node))
-        setMoreOpen(false);
+      if (!moreRef.current?.contains(event.target as Node)) setMoreOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMoreOpen(false);
@@ -116,6 +115,12 @@ export default function Header() {
             >
               Excuse Letters
             </Link>
+            <Link
+              href="/#contact"
+              className="rounded-xl px-3.5 py-1.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+            >
+              Contact
+            </Link>
             <div className="relative" ref={moreRef}>
               <button
                 type="button"
@@ -179,7 +184,8 @@ export default function Header() {
             const active =
               item.href === "/"
                 ? pathname === "/"
-                : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                : pathname === item.href ||
+                  pathname.startsWith(`${item.href}/`);
             return (
               <li key={item.href}>
                 <Link
