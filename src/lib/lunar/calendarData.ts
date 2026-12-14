@@ -288,14 +288,23 @@ export function marksForDay(month: number, day: number): DayMark[] {
       detail: "Fard fast",
       ruling: "Fard",
       guidance:
+        "Fard (obligatory): Daily fasting from Fajr to Maghrib begins today and is required throughout Ramadan for every able adult Muslim.",
+    });
+  } else if (month === 9 && day >= 2 && day <= 20) {
+    marks.push({
+      kind: "sacred",
+      label: "Ramadan Fasting",
+      short: "Fard Fast",
+      detail: "Fard fast",
+      ruling: "Fard",
+      guidance:
         "Fard (obligatory): Daily fasting from Fajr to Maghrib is required throughout Ramadan for every able adult Muslim.",
     });
-  }
-  if (month === 9 && day >= 21) {
+  } else if (month === 9 && day >= 21) {
     marks.push({
       kind: "sacred",
       label: "Last 10 Nights of Ramadan",
-      short: "Last 10",
+      short: "Last 10 · Fard",
       detail: "Fard fast",
       ruling: "Fard · Sunnah",
       guidance:
