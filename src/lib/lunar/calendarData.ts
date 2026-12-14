@@ -47,7 +47,15 @@ export type DayMark = {
   kind: MarkKind;
   label: string;
   short: string;
-  detail: "Sunnah fast" | "Sacred date" | "Prohibited fast";
+  detail:
+    | "Fard fast"
+    | "Sunnah fast"
+    | "Sacred date"
+    | "Prohibited fast"
+    | "Eid · Prohibited fast";
+  ruling:
+    "Fard" | "Sunnah" | "Prohibited" | "Fard · Sunnah" | "Eid · Haram to Fast";
+  guidance: string;
 };
 
 export type CalendarCell = {
@@ -71,6 +79,21 @@ export type UpcomingDate = {
   when: "Today" | "Upcoming";
   label: string;
   detail: DayMark["detail"];
+  ruling: DayMark["ruling"];
+  kind: MarkKind;
+  guidance: string;
+  hijriLabel: string;
+  gregorianLabel: string;
+};
+
+export type CalendarWindowEvent = {
+  key: string;
+  when: string;
+  isToday: boolean;
+  label: string;
+  ruling: DayMark["ruling"];
+  kind: MarkKind;
+  guidance: string;
   hijriLabel: string;
   gregorianLabel: string;
 };
@@ -192,7 +215,11 @@ function estimateGregorian(year: number, month: number, day: number) {
   return new Date(Date.UTC(622, 6, 19) + days * 86400000);
 }
 
-function civilFromEstimate(year: number, month: number, day: number): CivilDate {
+function civilFromEstimate(
+  year: number,
+  month: number,
+  day: number,
+): CivilDate {
   const estimate = estimateGregorian(year, month, day);
   return {
     year: estimate.getUTCFullYear(),
@@ -231,12 +258,37 @@ export function daysInHijriMonth(
 export function marksForDay(month: number, day: number): DayMark[] {
   const marks: DayMark[] = [];
 
+  if (month === 1 && day === 9) {
+    marks.push({
+      kind: "white-day",
+      label: "Tasu'a (9th of Muharram)",
+      short: "Tasu'a",
+      detail: "Sunnah fast",
+      ruling: "Sunnah",
+      guidance:
+        "Sunnah fast recommended to be observed alongside the 10th of Muharram (Day of Ashura).",
+    });
+  }
   if (month === 1 && day === 10) {
     marks.push({
       kind: "sacred",
       label: "Day of Ashura",
       short: "Ashura",
       detail: "Sunnah fast",
+      ruling: "Sunnah",
+      guidance:
+        "Sunnah fast that expiates the minor sins of the previous year. Recommended to pair with the 9th (Tasu'a) or 11th.",
+    });
+  }
+  if (month === 9 && day === 1) {
+    marks.push({
+      kind: "sacred",
+      label: "Start of Ramadan",
+      short: "Ramadan",
+      detail: "Fard fast",
+      ruling: "Fard",
+      guidance:
+        "Fard (obligatory): Daily fasting from Fajr to Maghrib is required throughout Ramadan for every able adult Muslim.",
     });
   }
   if (month === 9 && day >= 21) {
@@ -244,15 +296,21 @@ export function marksForDay(month: number, day: number): DayMark[] {
       kind: "sacred",
       label: "Last 10 Nights of Ramadan",
       short: "Last 10",
-      detail: "Sacred date",
+      detail: "Fard fast",
+      ruling: "Fard · Sunnah",
+      guidance:
+        "Fard daily fast continues. Sunnah: Increase worship, du'a, and night prayer (Qiyam), especially on odd nights, seeking Laylatul Qadr.",
     });
   }
   if (month === 10 && day === 1) {
     marks.push({
       kind: "sacred",
       label: "Eid al-Fitr",
-      short: "Eid",
-      detail: "Sacred date",
+      short: "Eid · No fast",
+      detail: "Eid · Prohibited fast",
+      ruling: "Eid · Haram to Fast",
+      guidance:
+        "Eid prayer and Zakat al-Fitr (due before the prayer). Fasting is strictly prohibited (Haram) on the day of Eid.",
     });
   }
   if (month === 12 && day === 9) {
@@ -261,31 +319,46 @@ export function marksForDay(month: number, day: number): DayMark[] {
       label: "Day of Arafah",
       short: "Arafah",
       detail: "Sunnah fast",
+      ruling: "Sunnah",
+      guidance:
+        "Sunnah fast (for non-pilgrims) that expiates the minor sins of the previous year and the coming year.",
     });
   }
   if (month === 12 && day === 10) {
     marks.push({
       kind: "sacred",
       label: "Eid al-Adha",
-      short: "Eid",
-      detail: "Sacred date",
+      short: "Eid · No fast",
+      detail: "Eid · Prohibited fast",
+      ruling: "Eid · Haram to Fast",
+      guidance:
+        "Eid prayer and Qurbani/Udhiyah (10th–12th/13th). Fasting is strictly prohibited (Haram) on the day of Eid.",
     });
   }
-  if (month === 12 && day === 13) {
+  if (month === 12 && (day === 11 || day === 12 || day === 13)) {
     marks.push({
       kind: "prohibited",
-      label: "Prohibited fast",
+      label:
+        day === 13 ? "Days of Tashreeq (Prohibited Fast)" : "Days of Tashreeq",
       short: "No fast",
       detail: "Prohibited fast",
+      ruling: "Prohibited",
+      guidance:
+        day === 13
+          ? "Prohibited (Haram) to fast on the 11th, 12th, and 13th of Dhul-Hijjah — days of eating, drinking, and Takbirat. Replaces the first White Day this month."
+          : "Prohibited (Haram) to fast on the 11th, 12th, and 13th of Dhul-Hijjah — days of eating, drinking, and remembering Allah (Takbirat).",
     });
     return marks;
   }
   if (month !== 9 && (day === 13 || day === 14 || day === 15)) {
     marks.push({
       kind: "white-day",
-      label: "White Day",
+      label: "White Day (Ayyam al-Beed)",
       short: "White",
       detail: "Sunnah fast",
+      ruling: "Sunnah",
+      guidance:
+        "Sunnah fast on the 13th, 14th, and 15th of each lunar month (full-moon nights), carrying the reward of fasting the entire year.",
     });
   }
 
@@ -362,12 +435,7 @@ export function buildMonth(
   const timeZone = context.timeZone ?? TIME_ZONE;
   const todayCivil =
     context.offsetAnchorDate ?? civilDateFromInstant(today, timeZone);
-  const first = findFirstCivilDayOfHijriMonth(
-    year,
-    month,
-    context,
-    todayCivil,
-  );
+  const first = findFirstCivilDayOfHijriMonth(year, month, context, todayCivil);
   const cells: CalendarCell[] = [];
   if (first) {
     let cursor = first;
@@ -436,6 +504,9 @@ function nextMarked(
       when: offset === 0 ? "Today" : "Upcoming",
       label: mark.label,
       detail: mark.detail,
+      ruling: mark.ruling,
+      kind: mark.kind,
+      guidance: mark.guidance,
       hijriLabel: hijriLabel(hijri),
       gregorianLabel: gregorianLabel(noon, true),
     };
@@ -449,4 +520,50 @@ export function nextNotable(from: Date): UpcomingDate | null {
 
 export function nextSunnahFast(from: Date): UpcomingDate | null {
   return nextMarked(from, (mark) => mark.detail === "Sunnah fast");
+}
+
+export function eventsInWindow(
+  from: Date,
+  daysAhead = 6,
+): CalendarWindowEvent[] {
+  const start = civilDateFromInstant(from, TIME_ZONE);
+  const events: CalendarWindowEvent[] = [];
+
+  for (let offset = 0; offset <= daysAhead; offset += 1) {
+    const civil = addCivilDays(start, offset);
+    const noon = zonedCivilNoon(civil, TIME_ZONE);
+    const hijri = hijriFromCivil(civil);
+    const marks = marksForDay(hijri.month, hijri.day);
+    const greg = gregorianLabel(noon, true);
+    const when = offset === 0 ? "Today" : offset === 1 ? "Tomorrow" : greg;
+
+    for (const mark of marks) {
+      let label = mark.label;
+      if (mark.label.startsWith("White Day")) {
+        const ordinal =
+          hijri.day === 13
+            ? "1st"
+            : hijri.day === 14
+              ? "2nd"
+              : hijri.day === 15
+                ? "3rd"
+                : "";
+        label = ordinal ? `${ordinal} ${mark.label}` : mark.label;
+      }
+
+      events.push({
+        key: `${hijri.year}-${hijri.month}-${hijri.day}-${mark.label}`,
+        when,
+        isToday: offset === 0,
+        label,
+        ruling: mark.ruling,
+        kind: mark.kind,
+        guidance: mark.guidance,
+        hijriLabel: hijriLabel(hijri),
+        gregorianLabel: greg,
+      });
+    }
+  }
+
+  return events;
 }

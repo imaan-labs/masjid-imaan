@@ -67,9 +67,9 @@ export default function TermsPage() {
             Questions about these terms can be sent to{" "}
             <a
               className="font-semibold text-brand-teal"
-              href="mailto:shura@imaanmasjid.org"
+              href="mailto:info@imaanmasjid.org"
             >
-              shura@imaanmasjid.org
+              info@imaanmasjid.org
             </a>
             .
           </p>

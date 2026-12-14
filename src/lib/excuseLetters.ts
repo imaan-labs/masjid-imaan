@@ -96,7 +96,7 @@ export const imaanSignature = [
   "Imaan Masjid",
   "1010 Milrany Ln",
   "Melissa, TX 75454",
-  "Email: shura@imaanmasjid.org",
+  "Email: info@imaanmasjid.org",
   "imaanmasjid.org",
 ] as const;
 
@@ -112,7 +112,7 @@ function contactLine(audience: Audience) {
     audience === "student"
       ? "the family or Imaan Masjid of Melissa"
       : "Imaan Masjid of Melissa";
-  return `We thank you for your consideration and understanding in this matter. If you have any questions or need additional information, please contact ${who} directly at shura@imaanmasjid.org.`;
+  return `We thank you for your consideration and understanding in this matter. If you have any questions or need additional information, please contact ${who} directly at info@imaanmasjid.org.`;
 }
 
 export function lettersFor(audience: Audience) {

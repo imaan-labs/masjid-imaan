@@ -448,10 +448,10 @@ export default function DonationModal({
                 <p className="mt-4 text-sm leading-6 text-slate-600">
                   Mail a check or confirm a pledge at{" "}
                   <a
-                    href="mailto:shura@imaanmasjid.org"
+                    href="mailto:info@imaanmasjid.org"
                     className="font-semibold text-slate-900"
                   >
-                    shura@imaanmasjid.org
+                    info@imaanmasjid.org
                   </a>
                   .
                 </p>

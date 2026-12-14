@@ -11,6 +11,7 @@ const primaryLinks = [
   { href: "/ramadan", label: "Ramadan" },
   { href: "/calendar", label: "Hilāl Calendar" },
   { href: "/excuse-letters", label: "Excuse Letters" },
+  { href: "/#contact", label: "Contact" },
 ];
 
 const moreLinks = [

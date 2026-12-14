@@ -9,9 +9,11 @@ import Features from "@/components/features";
 import PrayerTimes from "@/src/components/PrayerTimes";
 import FlyerBoard from "@/src/components/FlyerBoard";
 import HilalQuickCard from "@/src/components/HilalQuickCard";
+import CalendarEventsCard from "@/src/components/CalendarEventsCard";
 import ProgramsAndServices from "@/src/components/ProgramsAndServices";
 import GalleryCarousel from "@/src/components/GalleryCarousel";
 import CampaignProgressCard from "@/src/components/CampaignProgressCard";
+import ContactCard from "@/src/components/ContactCard";
 
 export default function Home() {
   return (
@@ -28,12 +30,15 @@ export default function Home() {
           <div className="order-2 lg:order-none">
             <HilalQuickCard />
           </div>
-          <div className="order-4 lg:order-none">
+          <div className="order-3 lg:order-none">
+            <CalendarEventsCard />
+          </div>
+          <div className="order-5 lg:order-none">
             <ProgramsAndServices />
           </div>
         </div>
         {/* Absolute fill on lg: match left column height without height:0 hit-testing bugs */}
-        <div className="order-3 relative z-10 min-h-[22rem] min-w-0 w-full lg:order-none lg:col-span-7 lg:min-h-0">
+        <div className="order-4 relative z-10 min-h-[22rem] min-w-0 w-full lg:order-none lg:col-span-7 lg:min-h-0">
           <div className="flex min-h-[22rem] w-full overflow-hidden lg:absolute lg:inset-0 lg:min-h-0">
             <FlyerBoard previewOnly />
           </div>
@@ -41,6 +46,7 @@ export default function Home() {
       </section>
       <Features />
       <GalleryCarousel />
+      <ContactCard />
     </>
   );
 }

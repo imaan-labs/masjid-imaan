@@ -18,7 +18,12 @@ import {
 import { MoonPhase } from "astronomy-engine";
 import { resolveIqamahRows } from "@/src/lib/iqamahTime";
 import { MELISSA } from "@/src/lib/melissa";
-import { hijriFromDate, hijriLabel } from "@/src/lib/lunar/calendarData";
+import {
+  hijriFromDate,
+  hijriLabel,
+  nextNotable,
+  type UpcomingDate,
+} from "@/src/lib/lunar/calendarData";
 import { monthExpectation, moonSummary } from "@/src/lib/lunar/hilalWatch";
 import {
   ACTIVE_CAMPAIGNS_QUERY,
@@ -77,6 +82,7 @@ type LunarSnapshot = {
   ageDays: number;
   phaseAngle: number;
   expectation: string | null;
+  upcoming: UpcomingDate | null;
 };
 
 function formatTime(date: Date) {
@@ -617,6 +623,7 @@ export default function KioskDisplay() {
         ageDays: moon.ageDays,
         phaseAngle: MoonPhase(now),
         expectation: monthExpectation(hijriDate.year, hijriDate.month),
+        upcoming: nextNotable(now),
       };
     });
   }, [now]);
@@ -827,12 +834,12 @@ export default function KioskDisplay() {
 
   return (
     <div
-      className="h-screen w-screen select-none overflow-hidden bg-slate-50 font-sans text-slate-900 antialiased"
+      className="flex h-screen w-screen select-none flex-col overflow-hidden bg-slate-50 font-sans text-slate-900 antialiased"
       onContextMenu={(event) => event.preventDefault()}
       onDragStart={(event) => event.preventDefault()}
       style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none" }}
     >
-      <div className="grid h-full min-h-0 grid-cols-[40fr_60fr] grid-rows-[minmax(0,1fr)] gap-[clamp(0.65rem,1.2vw,1.25rem)] p-[clamp(0.65rem,1.2vw,1.25rem)]">
+      <div className="grid min-h-0 flex-1 grid-cols-[40fr_60fr] grid-rows-[minmax(0,1fr)] gap-[clamp(0.65rem,1.2vw,1.25rem)] px-[clamp(0.65rem,1.2vw,1.25rem)] pb-[clamp(0.35rem,0.6vh,0.55rem)] pt-[clamp(0.65rem,1.2vw,1.25rem)]">
         <div className="flex h-full min-h-0 flex-col gap-[clamp(0.45rem,0.9vh,0.75rem)]">
           <KioskCard
             label="Prayer and Jumu'ah schedule"
@@ -999,10 +1006,10 @@ export default function KioskDisplay() {
                 </div>
               </div>
               <div className="min-w-0 text-center">
-                <p className="text-[clamp(0.7rem,0.85vw,0.9rem)] font-medium text-slate-600">
+                <p className="text-[clamp(0.7rem,0.85vw,0.9rem)] font-bold text-slate-900">
                   {board?.dateLabel ?? "Loading the date…"}
                 </p>
-                <p className="mt-0.5 text-[clamp(0.7rem,0.85vw,0.9rem)] font-medium text-slate-600">
+                <p className="mt-0.5 text-[clamp(0.7rem,0.85vw,0.9rem)] font-bold text-slate-900">
                   {lunar?.hijri ?? "Loading the Hijri date…"}
                 </p>
               </div>
@@ -1010,6 +1017,24 @@ export default function KioskDisplay() {
                 {now ? formatClock(now) : "--:--:-- --"}
               </p>
             </div>
+            {lunar?.upcoming ? (
+              <div className="mt-[clamp(0.35rem,0.7vh,0.6rem)] flex min-w-0 items-center justify-between gap-2 border-t border-slate-200/80 pt-[clamp(0.3rem,0.6vh,0.5rem)]">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="shrink-0 rounded-full bg-[#2E6575]/10 px-2 py-0.5 text-[clamp(0.55rem,0.7vh,0.65rem)] font-bold uppercase tracking-wider text-[#2E6575]">
+                    {lunar.upcoming.when}
+                  </span>
+                  <p className="min-w-0 truncate text-[clamp(0.68rem,0.85vw,0.85rem)] font-bold text-slate-900">
+                    {lunar.upcoming.label}
+                  </p>
+                  <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[clamp(0.55rem,0.7vh,0.65rem)] font-semibold text-amber-900">
+                    {lunar.upcoming.ruling}
+                  </span>
+                </div>
+                <p className="shrink-0 whitespace-nowrap text-[clamp(0.65rem,0.8vw,0.8rem)] font-semibold text-slate-600">
+                  {lunar.upcoming.hijriLabel} · {lunar.upcoming.gregorianLabel}
+                </p>
+              </div>
+            ) : null}
           </KioskCard>
 
           <KioskCard
@@ -1079,6 +1104,16 @@ export default function KioskDisplay() {
           </div>
         </div>
       </div>
+      <footer className="flex shrink-0 items-center justify-between gap-4 border-t border-slate-200/80 bg-white/90 px-[clamp(0.75rem,1.2vw,1.25rem)] py-[clamp(0.25rem,0.5vh,0.45rem)] text-[clamp(0.62rem,0.78vw,0.8rem)] font-semibold text-slate-600">
+        <p className="truncate">
+          Imaan Masjid · 1010 Milrany Ln, Melissa, TX 75454
+        </p>
+        <p className="shrink-0 whitespace-nowrap text-slate-900">
+          Contact:{" "}
+          <span className="font-bold text-[#2E6575]">info@imaanmasjid.org</span>{" "}
+          · imaanmasjid.org
+        </p>
+      </footer>
       {exitOpen ? (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-6"

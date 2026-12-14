@@ -110,10 +110,10 @@ export default function Footer() {
                 Imaan Masjid in Melissa. Please don't hesitate to join us today!
               </div>
               <a
-                href="mailto:shura@imaanmasjid.org"
+                href="mailto:info@imaanmasjid.org"
                 className="mt-3 inline-block text-sm font-semibold text-emerald-50 hover:text-white"
               >
-                shura@imaanmasjid.org
+                info@imaanmasjid.org
               </a>
             </div>
 

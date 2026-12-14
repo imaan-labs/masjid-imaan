@@ -202,7 +202,7 @@ export default function ExcuseLetters() {
               <p className="text-sm text-[#5C5146]">
                 1010 Milrany Ln, Melissa, TX 75454
               </p>
-              <p className="text-sm text-[#5C5146]">shura@imaanmasjid.org</p>
+              <p className="text-sm text-[#5C5146]">info@imaanmasjid.org</p>
             </div>
           </header>
 
