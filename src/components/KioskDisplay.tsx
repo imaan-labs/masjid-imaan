@@ -18,7 +18,12 @@ import {
 import { MoonPhase } from "astronomy-engine";
 import { resolveIqamahRows } from "@/src/lib/iqamahTime";
 import { MELISSA } from "@/src/lib/melissa";
-import { hijriFromDate, hijriLabel } from "@/src/lib/lunar/calendarData";
+import {
+  hijriFromDate,
+  hijriLabel,
+  nextNotable,
+  type UpcomingDate,
+} from "@/src/lib/lunar/calendarData";
 import { monthExpectation, moonSummary } from "@/src/lib/lunar/hilalWatch";
 import {
   ACTIVE_CAMPAIGNS_QUERY,
@@ -77,6 +82,7 @@ type LunarSnapshot = {
   ageDays: number;
   phaseAngle: number;
   expectation: string | null;
+  upcoming: UpcomingDate | null;
 };
 
 function formatTime(date: Date) {
@@ -617,6 +623,7 @@ export default function KioskDisplay() {
         ageDays: moon.ageDays,
         phaseAngle: MoonPhase(now),
         expectation: monthExpectation(hijriDate.year, hijriDate.month),
+        upcoming: nextNotable(now),
       };
     });
   }, [now]);
@@ -1010,6 +1017,24 @@ export default function KioskDisplay() {
                 {now ? formatClock(now) : "--:--:-- --"}
               </p>
             </div>
+            {lunar?.upcoming ? (
+              <div className="mt-[clamp(0.35rem,0.7vh,0.6rem)] flex min-w-0 items-center justify-between gap-2 border-t border-slate-200/80 pt-[clamp(0.3rem,0.6vh,0.5rem)]">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="shrink-0 rounded-full bg-[#2E6575]/10 px-2 py-0.5 text-[clamp(0.55rem,0.7vh,0.65rem)] font-bold uppercase tracking-wider text-[#2E6575]">
+                    {lunar.upcoming.when}
+                  </span>
+                  <p className="min-w-0 truncate text-[clamp(0.68rem,0.85vw,0.85rem)] font-bold text-slate-900">
+                    {lunar.upcoming.label}
+                  </p>
+                  <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[clamp(0.55rem,0.7vh,0.65rem)] font-semibold text-amber-900">
+                    {lunar.upcoming.ruling}
+                  </span>
+                </div>
+                <p className="shrink-0 whitespace-nowrap text-[clamp(0.65rem,0.8vw,0.8rem)] font-semibold text-slate-600">
+                  {lunar.upcoming.hijriLabel} · {lunar.upcoming.gregorianLabel}
+                </p>
+              </div>
+            ) : null}
           </KioskCard>
 
           <KioskCard
