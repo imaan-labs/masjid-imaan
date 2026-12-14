@@ -8,6 +8,8 @@ import {
   hijriFromDate,
   nextNotable,
   shiftMonth,
+  type CalendarCell,
+  type DayMark,
   type HijriDate,
 } from "@/src/lib/lunar/calendarData";
 import {
@@ -43,6 +45,10 @@ export default function HilalCalendar() {
   const cursorExpectation = monthExpectation(cursor.year, cursor.month);
   const onCurrentMonth =
     cursor.year === today.year && cursor.month === today.month;
+  const monthSummaryItems = summarizeObservances(
+    month.observances,
+    month.monthName,
+  );
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -273,19 +279,19 @@ export default function HilalCalendar() {
 
       <div className="mt-8">
         <h2 className="text-2xl font-semibold text-slate-900">This month</h2>
-        {month.observances.length > 0 ? (
+        {monthSummaryItems.length > 0 ? (
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-            {month.observances.map((cell) => (
+            {monthSummaryItems.map((item) => (
               <li
-                key={cell.hijri.day}
+                key={item.key}
                 className="rounded-2xl border border-slate-200 bg-white p-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-semibold text-brand-teal">
-                    {cell.hijri.day} {month.monthName} · {cell.gregorianLabel}
+                    {item.dateHeading}
                   </p>
                   <div className="flex flex-wrap gap-1">
-                    {cell.marks.map((mark) => (
+                    {item.marks.map((mark) => (
                       <span
                         key={mark.label}
                         className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${badgeClass(mark.kind)}`}
@@ -295,7 +301,7 @@ export default function HilalCalendar() {
                     ))}
                   </div>
                 </div>
-                {cell.marks.map((mark) => (
+                {item.marks.map((mark) => (
                   <div key={mark.label} className="mt-1.5">
                     <p className="font-semibold text-slate-900">{mark.label}</p>
                     <p className="mt-0.5 text-xs leading-5 text-slate-600">
@@ -325,6 +331,48 @@ function Fact({ label, value }: { label: string; value: string }) {
       <dd className="mt-1 text-base font-semibold text-slate-900">{value}</dd>
     </div>
   );
+}
+
+function summarizeObservances(
+  observances: CalendarCell[],
+  monthName: string,
+): { key: string; dateHeading: string; marks: DayMark[] }[] {
+  const result: { key: string; dateHeading: string; marks: DayMark[] }[] = [];
+  let i = 0;
+
+  while (i < observances.length) {
+    const start = observances[i];
+    const sig = start.marks.map((m) => m.label).join("|");
+    let endIdx = i;
+
+    while (
+      endIdx + 1 < observances.length &&
+      observances[endIdx + 1].hijri.day === observances[endIdx].hijri.day + 1 &&
+      observances[endIdx + 1].marks.map((m) => m.label).join("|") === sig
+    ) {
+      endIdx += 1;
+    }
+
+    const runLength = endIdx - i + 1;
+    if (runLength >= 4) {
+      const end = observances[endIdx];
+      result.push({
+        key: `${start.hijri.day}-${end.hijri.day}`,
+        dateHeading: `${start.hijri.day}–${end.hijri.day} ${monthName} · ${start.gregorianLabel} – ${end.gregorianLabel}`,
+        marks: start.marks,
+      });
+      i = endIdx + 1;
+    } else {
+      result.push({
+        key: String(start.hijri.day),
+        dateHeading: `${start.hijri.day} ${monthName} · ${start.gregorianLabel}`,
+        marks: start.marks,
+      });
+      i += 1;
+    }
+  }
+
+  return result;
 }
 
 function badgeClass(kind: "white-day" | "prohibited" | "sacred") {
