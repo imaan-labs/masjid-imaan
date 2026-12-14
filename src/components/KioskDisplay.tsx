@@ -999,10 +999,10 @@ export default function KioskDisplay() {
                 </div>
               </div>
               <div className="min-w-0 text-center">
-                <p className="text-[clamp(0.7rem,0.85vw,0.9rem)] font-medium text-slate-600">
+                <p className="text-[clamp(0.7rem,0.85vw,0.9rem)] font-bold text-slate-900">
                   {board?.dateLabel ?? "Loading the date…"}
                 </p>
-                <p className="mt-0.5 text-[clamp(0.7rem,0.85vw,0.9rem)] font-medium text-slate-600">
+                <p className="mt-0.5 text-[clamp(0.7rem,0.85vw,0.9rem)] font-bold text-slate-900">
                   {lunar?.hijri ?? "Loading the Hijri date…"}
                 </p>
               </div>

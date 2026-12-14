@@ -55,9 +55,11 @@ export default function HilalCalendar() {
         </h1>
         <p className="mt-4 text-lg leading-8 text-slate-700">
           Hijri dates start from the Umm al-Qura civil calendar, then apply
-          local Hilāl visibility for Melissa. White Days are the 13th, 14th, and
-          15th. They are not marked in Ramadan, and the 13th of Dhul-Hijjah is a
-          prohibited fast.
+          local Hilāl visibility for Melissa. Marked dates highlight Fard
+          (obligatory) Ramadan fasting, Sunnah fasts (White Days on the
+          13th–15th, Tasu&apos;a &amp; Ashura, and Day of Arafah), and the 5
+          days of the year when fasting is prohibited (Eid al-Fitr, Eid al-Adha,
+          and the Days of Tashreeq on 11–13 Dhul-Hijjah).
         </p>
         <Link
           href="/ramadan"
@@ -67,45 +69,63 @@ export default function HilalCalendar() {
         </Link>
       </div>
 
-      <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-        <article className="rounded-3xl bg-brand-teal p-6 text-white shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-200">
-            Tonight
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold">
-            {moon.phaseName} · {moon.illuminationPercent}% Illuminated · Moon age{" "}
-            {moon.ageDays}d
-          </h2>
-          {currentExpectation ? (
-            <p className="mt-2 text-sm font-medium text-amber-100">
-              {currentExpectation}
+      <div className="mt-8 grid items-stretch gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+        <article className="flex h-full flex-col justify-between rounded-3xl bg-brand-teal p-6 text-white shadow-sm">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-200">
+              Tonight
             </p>
-          ) : null}
-          <p className="mt-2 text-sm leading-6 text-emerald-50">
+            <h2 className="mt-2 text-2xl font-semibold">
+              {moon.phaseName} · {moon.illuminationPercent}% Illuminated · Moon
+              age {moon.ageDays}d
+            </h2>
+            {currentExpectation ? (
+              <p className="mt-2 text-sm font-medium text-amber-100">
+                {currentExpectation}
+              </p>
+            ) : null}
+          </div>
+          <p className="mt-4 text-sm leading-6 text-emerald-50">
             Computed for 33.2859° N, 96.5728° W.
           </p>
         </article>
-        <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-700">
-            {upcoming ? upcoming.when : "Upcoming"}
-          </p>
-          {upcoming ? (
-            <>
+        <article className="flex h-full flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-700">
+                {upcoming ? upcoming.when : "Upcoming"}
+              </p>
+              {upcoming ? (
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${badgeClass(upcoming.kind)}`}
+                >
+                  {upcoming.ruling}
+                </span>
+              ) : null}
+            </div>
+            {upcoming ? (
+              <>
+                <h2 className="mt-2 text-2xl font-semibold text-slate-900">
+                  {upcoming.label}
+                </h2>
+                <p className="mt-1.5 text-sm text-slate-600">
+                  {upcoming.hijriLabel} ·{" "}
+                  <span className="font-medium text-brand-teal">
+                    {upcoming.gregorianLabel}
+                  </span>
+                </p>
+              </>
+            ) : (
               <h2 className="mt-2 text-2xl font-semibold text-slate-900">
-                {upcoming.label}
+                No date in the coming year
               </h2>
-              <p className="mt-2 text-sm text-slate-600">
-                {upcoming.detail} · {upcoming.hijriLabel}
-              </p>
-              <p className="mt-1 text-sm font-medium text-brand-teal">
-                {upcoming.gregorianLabel}
-              </p>
-            </>
-          ) : (
-            <h2 className="mt-2 text-2xl font-semibold text-slate-900">
-              No date in the coming year
-            </h2>
-          )}
+            )}
+          </div>
+          {upcoming ? (
+            <p className="mt-3 text-xs leading-5 text-slate-600">
+              {upcoming.guidance}
+            </p>
+          ) : null}
         </article>
       </div>
 
@@ -117,17 +137,17 @@ export default function HilalCalendar() {
         >
           ‹ Previous
         </button>
-        <div className="text-center">
+        <div className="flex flex-col items-center gap-1.5 text-center">
           <h2 className="text-2xl font-semibold text-slate-900">
             {month.monthName} {month.year}
           </h2>
           <button
             type="button"
-            className="mt-1 text-sm font-semibold text-brand-teal transition-all duration-200 hover:text-brand-dark disabled:text-slate-400"
+            className="rounded-full bg-brand-teal px-3.5 py-1 text-xs font-semibold text-white shadow-xs transition-all duration-200 hover:bg-brand-dark disabled:cursor-default disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none"
             disabled={onCurrentMonth}
             onClick={() => setCursor(today)}
           >
-            This month
+            Today
           </button>
         </div>
         <button
@@ -139,7 +159,28 @@ export default function HilalCalendar() {
         </button>
       </div>
 
-      <div className="mt-6 overflow-x-auto">
+      <div className="mt-4 flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
+            Sunnah
+          </span>
+          Recommended Sunnah fast (White Days, Tasu&apos;a)
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="rounded-full bg-brand-teal px-2 py-0.5 text-[10px] font-semibold text-white">
+            Fard / Sacred
+          </span>
+          Major Islamic date or Fard fast (Ramadan, Ashura, Arafah, Eid)
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
+            No fast
+          </span>
+          Fasting prohibited (Haram) — Eid days &amp; 11–13 Dhul-Hijjah
+        </span>
+      </div>
+
+      <div className="mt-4 overflow-x-auto">
         <div className="min-w-[42rem] lg:min-w-0">
           <div className="grid grid-cols-7 gap-2">
             {WEEKDAYS.map((day) => (
@@ -239,12 +280,29 @@ export default function HilalCalendar() {
                 key={cell.hijri.day}
                 className="rounded-2xl border border-slate-200 bg-white p-4"
               >
-                <p className="text-sm font-semibold text-brand-teal">
-                  {cell.hijri.day} {month.monthName} · {cell.gregorianLabel}
-                </p>
-                <p className="mt-1 text-slate-900">
-                  {cell.marks.map((mark) => mark.label).join(" · ")}
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-brand-teal">
+                    {cell.hijri.day} {month.monthName} · {cell.gregorianLabel}
+                  </p>
+                  <div className="flex flex-wrap gap-1">
+                    {cell.marks.map((mark) => (
+                      <span
+                        key={mark.label}
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${badgeClass(mark.kind)}`}
+                      >
+                        {mark.ruling}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                {cell.marks.map((mark) => (
+                  <div key={mark.label} className="mt-1.5">
+                    <p className="font-semibold text-slate-900">{mark.label}</p>
+                    <p className="mt-0.5 text-xs leading-5 text-slate-600">
+                      {mark.guidance}
+                    </p>
+                  </div>
+                ))}
               </li>
             ))}
           </ul>
