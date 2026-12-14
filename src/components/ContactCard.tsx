@@ -40,7 +40,7 @@ export default function ContactCard() {
 
   return (
     <section id="contact" className="scroll-mt-24">
-      <div className="mx-auto w-full max-w-7xl px-4 pb-12 pt-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-7xl px-4 pb-2 pt-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-teal">
             Visit &amp; Contact

@@ -45,8 +45,8 @@ export default function Home() {
         </div>
       </section>
       <Features />
-      <GalleryCarousel />
       <ContactCard />
+      <GalleryCarousel />
     </>
   );
 }
