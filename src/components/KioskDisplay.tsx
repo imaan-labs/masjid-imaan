@@ -16,6 +16,7 @@ import {
   PrayerTimes as AdhanPrayerTimes,
 } from "adhan";
 import { MoonPhase } from "astronomy-engine";
+import { getActiveSalah, islamicMidnight } from "@/src/lib/activeSalah";
 import { resolveIqamahRows } from "@/src/lib/iqamahTime";
 import { MELISSA } from "@/src/lib/melissa";
 import {
@@ -186,10 +187,7 @@ function prayerWindows(
   timesHanafi: AdhanPrayerTimes,
   nextFajr: Date,
 ) {
-  const midnight = new Date(
-    times.maghrib.getTime() +
-      (nextFajr.getTime() - times.maghrib.getTime()) / 2,
-  );
+  const midnight = islamicMidnight(times.maghrib, nextFajr);
   const standardAsr = formatTime(times.asr);
   const hanafiAsr = formatTime(timesHanafi.asr);
   const until: Record<string, string> = {
@@ -389,7 +387,8 @@ function KioskCampaignPanel({ campaign }: { campaign: CampaignProgress }) {
               {pct}%) · {campaignMoney(remaining)} left
             </p>
             <p className="shrink-0 whitespace-nowrap text-[clamp(0.56rem,0.75vh,0.7rem)] font-semibold text-slate-700 [@media(min-height:760px)]:hidden">
-              {pct}%
+              {campaignMoney(raised)} / {campaignMoney(campaign.goalAmount)} (
+              {pct}%)
             </p>
           </div>
         </div>
@@ -717,8 +716,10 @@ export default function KioskDisplay() {
       adhan: string;
       iqamah: string;
       detail: string;
+      active: boolean;
     }[];
     shifts: { shift: string; lecture: string; salah: string }[];
+    isJumuahActive: boolean;
     nextName: string;
     nextIqamah: string;
     countdown: string;
@@ -754,6 +755,16 @@ export default function KioskDisplay() {
       CalculationMethod.Karachi(),
     ).fajr;
     const windows = prayerWindows(times, timesHanafi, nextFajr);
+    const { activePrayers, isJumuahActive } = getActiveSalah({
+      now,
+      coordinates,
+      today: date,
+      timesKarachi: times,
+      times15,
+      timesHanafi,
+      nextFajr,
+      timeZone: TIME_ZONE,
+    });
     const sunset = times.maghrib;
     const maghribDisplay = resolvePrayerOffset(schedule.maghrib, sunset);
     const maghribAt = clockInstant(maghribDisplay.time, sunset) ?? sunset;
@@ -806,6 +817,7 @@ export default function KioskDisplay() {
         adhan,
         iqamah,
         detail,
+        active: activePrayers.has(name),
       })),
       shifts: [
         {
@@ -819,6 +831,7 @@ export default function KioskDisplay() {
           salah: schedule.jumuahSecondSalah,
         },
       ],
+      isJumuahActive,
       nextName: nextPrayer?.name ?? "Fajr",
       nextIqamah: nextPrayer?.iqamah ?? "",
       countdown: countdownClock(now, target),
@@ -883,14 +896,14 @@ export default function KioskDisplay() {
               <span className="py-1 text-right">Iqamah</span>
             </div>
             {(board?.rows ?? []).map((row) => {
-              const current = row.name === board?.nextName;
+              const active = row.active;
               return (
                 <div
                   key={row.name}
-                  className={`my-0 grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,0.9fr)] items-center border-b border-slate-800/80 px-2.5 py-[clamp(0.2rem,0.55vh,0.5rem)] ${current ? "rounded-lg bg-slate-800/70" : ""}`}
+                  className={`my-0 grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,0.9fr)] items-center border-b border-slate-800/80 px-2.5 py-[clamp(0.2rem,0.55vh,0.5rem)] ${active ? "rounded-lg bg-slate-800/70 ring-1 ring-[#D4A373]/40" : ""}`}
                 >
                   <span
-                    className={`text-[clamp(0.875rem,1.05vw,1.15rem)] font-bold ${current ? "text-[#D4A373]" : "text-white"}`}
+                    className={`text-[clamp(0.875rem,1.05vw,1.15rem)] font-bold ${active ? "text-[#D4A373]" : "text-white"}`}
                   >
                     {row.name}
                   </span>
@@ -914,7 +927,11 @@ export default function KioskDisplay() {
               {(board?.shifts ?? []).map((shift) => (
                 <div
                   key={shift.shift}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-slate-800/80 bg-slate-900/80 px-3 py-[clamp(0.25rem,0.55vh,0.5rem)]"
+                  className={`flex items-center justify-between gap-3 rounded-2xl border px-3 py-[clamp(0.25rem,0.55vh,0.5rem)] transition-colors duration-200 ${
+                    board?.isJumuahActive
+                      ? "border-[#D4A373] bg-[#D4A373]/15 ring-1 ring-[#D4A373]/40"
+                      : "border-slate-800/80 bg-slate-900/80"
+                  }`}
                 >
                   <p className="whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-[#D4A373]">
                     {shift.shift}

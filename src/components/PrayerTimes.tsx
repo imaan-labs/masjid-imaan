@@ -7,6 +7,7 @@ import {
   Madhab,
   PrayerTimes as AdhanPrayerTimes,
 } from "adhan";
+import { getActiveSalah, islamicMidnight } from "@/src/lib/activeSalah";
 import { resolveIqamahRows } from "@/src/lib/iqamahTime";
 import { MELISSA } from "@/src/lib/melissa";
 import {
@@ -169,9 +170,7 @@ function prayerWindows(
   timesHanafi: AdhanPrayerTimes,
   nextFajr: Date,
 ) {
-  const midnight = new Date(
-    times.maghrib.getTime() + (nextFajr.getTime() - times.maghrib.getTime()) / 2,
-  );
+  const midnight = islamicMidnight(times.maghrib, nextFajr);
   const standardAsr = formatTime(times.asr);
   const hanafiAsr = formatTime(timesHanafi.asr);
   const asrEnds =
@@ -263,6 +262,16 @@ export default function PrayerTimes({
     CalculationMethod.Karachi(),
   ).fajr;
   const windows = prayerWindows(timesKarachi, timesHanafi, nextFajr);
+  const { activePrayers, isJumuahActive } = getActiveSalah({
+    now,
+    coordinates,
+    today,
+    timesKarachi,
+    times15,
+    timesHanafi,
+    nextFajr,
+    timeZone: TIME_ZONE,
+  });
   const sunset = timesKarachi.maghrib;
   const maghribDisplay = resolvePrayerOffset(settings.maghrib, sunset);
   const maghribAt = clockInstant(maghribDisplay.time, sunset) ?? sunset;
@@ -345,15 +354,15 @@ export default function PrayerTimes({
             <span className="py-1 text-right">Iqamah</span>
           </div>
           {rows.map((row) => {
-            const current = row.name === nextPrayer.name;
+            const active = activePrayers.has(row.name);
             return (
               <div
                 key={row.name}
-                className={`my-0 grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.1fr)_minmax(0,0.9fr)] items-center border-b border-slate-800/80 px-2.5 py-1.5 transition-colors duration-200 ${current ? "rounded-lg bg-slate-800/70" : ""}`}
+                className={`my-0 grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.1fr)_minmax(0,0.9fr)] items-center border-b border-slate-800/80 px-2.5 py-1.5 transition-colors duration-200 ${active ? "rounded-lg bg-slate-800/70 ring-1 ring-brand-gold/40" : ""}`}
                 role="row"
               >
                 <span
-                  className={`text-sm font-bold ${current ? "text-brand-gold" : "text-white"}`}
+                  className={`text-sm font-bold ${active ? "text-brand-gold" : "text-white"}`}
                 >
                   {row.name}
                 </span>
@@ -395,7 +404,8 @@ export default function PrayerTimes({
               {settings.title}
             </h2>
             <p className="mt-1 text-sm text-slate-300">
-              Melissa, TX ({MELISSA.lat}° N, {Math.abs(MELISSA.lng)}° W) • Daily Schedule
+              Melissa, TX ({MELISSA.lat}° N, {Math.abs(MELISSA.lng)}° W) • Daily
+              Schedule
             </p>
           </div>
           <div className="mt-4 text-sm text-slate-300 md:mt-0 md:text-right">
@@ -406,7 +416,12 @@ export default function PrayerTimes({
         <div
           className={`gap-4 md:grid-cols-2 ${taraweehDisplay.time ? "lg:grid-cols-6" : "lg:grid-cols-5"} ${compact ? "hidden" : "hidden md:grid"}`}
         >
-          <PrayerCard name="Fajr" iqamah={settings.fajr} until={windows.until.Fajr}>
+          <PrayerCard
+            name="Fajr"
+            iqamah={settings.fajr}
+            until={windows.until.Fajr}
+            active={activePrayers.has("Fajr")}
+          >
             <div>
               <span className="text-slate-300">18°:</span>{" "}
               {formatTime(timesKarachi.fajr)}
@@ -417,12 +432,22 @@ export default function PrayerTimes({
             </div>
           </PrayerCard>
 
-          <PrayerCard name="Dhuhr" iqamah={settings.dhuhr} until={windows.until.Dhuhr}>
+          <PrayerCard
+            name="Dhuhr"
+            iqamah={settings.dhuhr}
+            until={windows.until.Dhuhr}
+            active={activePrayers.has("Dhuhr")}
+          >
             <span className="text-slate-300">Adhan:</span>{" "}
             {formatTime(timesKarachi.dhuhr)}
           </PrayerCard>
 
-          <PrayerCard name="Asr" iqamah={settings.asr} until={windows.until.Asr}>
+          <PrayerCard
+            name="Asr"
+            iqamah={settings.asr}
+            until={windows.until.Asr}
+            active={activePrayers.has("Asr")}
+          >
             <div>
               <span className="text-slate-300">Standard:</span>{" "}
               {formatTime(timesKarachi.asr)}
@@ -439,6 +464,7 @@ export default function PrayerTimes({
             note={maghribDisplay.note}
             iqamahClassName="text-xl"
             until={windows.until.Maghrib}
+            active={activePrayers.has("Maghrib")}
           >
             <span className="text-slate-300">Adhan:</span>{" "}
             {formatTime(timesKarachi.maghrib)}
@@ -449,6 +475,7 @@ export default function PrayerTimes({
             iqamah={ishaDisplay.time}
             note={ishaDisplay.note}
             until={windows.until.Isha}
+            active={activePrayers.has("Isha")}
           >
             <div>
               <span className="text-slate-300">18°:</span>{" "}
@@ -482,7 +509,11 @@ export default function PrayerTimes({
             {shifts.map((shift) => (
               <div
                 key={shift.shift}
-                className="rounded-2xl border border-slate-800/80 bg-slate-900/80 p-4"
+                className={`rounded-2xl border p-4 transition-colors duration-200 ${
+                  isJumuahActive
+                    ? "border-brand-gold bg-brand-gold/10 ring-1 ring-brand-gold/40"
+                    : "border-slate-800/80 bg-slate-900/80"
+                }`}
               >
                 <span className="text-xs font-bold uppercase tracking-wide text-brand-gold">
                   {shift.shift}
@@ -509,6 +540,7 @@ function PrayerCard({
   iqamah,
   note,
   until,
+  active = false,
   iqamahClassName = "text-2xl",
   children,
 }: {
@@ -516,11 +548,18 @@ function PrayerCard({
   iqamah: string;
   note?: string;
   until?: string;
+  active?: boolean;
   iqamahClassName?: string;
   children: ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-center transition-all duration-200 hover:border-brand-gold/60">
+    <div
+      className={`rounded-2xl border p-4 text-center transition-all duration-200 ${
+        active
+          ? "border-brand-gold bg-brand-gold/10 ring-1 ring-brand-gold/40"
+          : "border-white/10 bg-white/5 hover:border-brand-gold/60"
+      }`}
+    >
       <h3 className="text-lg font-bold text-brand-gold">{name}</h3>
       <div className="my-2 rounded-xl bg-black/25 py-2">
         <span className="block text-xs font-medium uppercase text-slate-300">
