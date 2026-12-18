@@ -1,4 +1,9 @@
-import { hijriFromDate } from "@/src/lib/lunar/calendarData";
+import { TIME_ZONE, hijriFromDate } from "@/src/lib/lunar/calendarData";
+import {
+  addCivilDays,
+  civilDateFromInstant,
+  zonedCivilNoon,
+} from "@/src/lib/lunar/hijriResolver";
 
 export type RamadanPhase = "approaching" | "active" | null;
 
@@ -18,4 +23,25 @@ export function isRamadanSeasonActive(date = new Date()) {
     return { active: true, phase: "approaching" as const, hijriYear };
   }
   return { active: false, phase: null as RamadanPhase, hijriYear };
+}
+
+/**
+ * Returns true when Taraweeh should be displayed:
+ * during Ramadan (month 9) or on the last day of Sha'ban
+ * (the day whose evening begins 1 Ramadan).
+ */
+export function shouldShowTaraweeh(date = new Date()) {
+  const hijri = hijriFromDate(date);
+  if (hijri.month === 9) return true;
+  if (hijri.month === 8) {
+    const tomorrowCivil = addCivilDays(
+      civilDateFromInstant(date, TIME_ZONE),
+      1,
+    );
+    const tomorrowHijri = hijriFromDate(
+      zonedCivilNoon(tomorrowCivil, TIME_ZONE),
+    );
+    return tomorrowHijri.month === 9;
+  }
+  return false;
 }

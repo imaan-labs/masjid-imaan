@@ -9,6 +9,7 @@ import {
 } from "adhan";
 import { getActiveSalah, islamicMidnight } from "@/src/lib/activeSalah";
 import { resolveIqamahRows } from "@/src/lib/iqamahTime";
+import { shouldShowTaraweeh } from "@/src/lib/lunar/ramadanSeason";
 import { MELISSA } from "@/src/lib/melissa";
 import {
   DEFAULT_PRAYER_SETTINGS,
@@ -282,12 +283,13 @@ export default function PrayerTimes({
     offsetBase(settings.isha, sunset, maghribAt, timesKarachi.isha),
   );
   const ishaAt = clockInstant(ishaDisplay.time, sunset) ?? timesKarachi.isha;
-  const taraweehDisplay = settings.taraweeh.trim()
-    ? resolvePrayerOffset(
-        settings.taraweeh,
-        offsetBase(settings.taraweeh, sunset, maghribAt, ishaAt),
-      )
-    : { time: "" };
+  const taraweehDisplay =
+    shouldShowTaraweeh(now) && settings.taraweeh.trim()
+      ? resolvePrayerOffset(
+          settings.taraweeh,
+          offsetBase(settings.taraweeh, sunset, maghribAt, ishaAt),
+        )
+      : { time: "" };
   const rows = iqamahRows(sunset, timesKarachi.isha, settings).map((row) => {
     if (row.name === "Maghrib" && maghribDisplay.time)
       return { ...row, iqamah: maghribDisplay.time };
@@ -297,10 +299,11 @@ export default function PrayerTimes({
       return { ...row, iqamah: taraweehDisplay.time };
     return row;
   });
+  const dailyRows = rows.filter((row) => row.name !== "Taraweeh");
   const shifts = jumuahShifts(settings);
   const nowMinutes = chicagoMinutes(now);
-  const upcoming = rows.find((row) => row.sortKey > nowMinutes);
-  const nextPrayer = upcoming ?? rows[0];
+  const upcoming = dailyRows.find((row) => row.sortKey > nowMinutes);
+  const nextPrayer = upcoming ?? dailyRows[0];
   const nextIsTomorrow = !upcoming || nextPrayer.sortKey >= 24 * 60;
   const countdown = countdownLabel(
     now,
@@ -355,7 +358,7 @@ export default function PrayerTimes({
             <span className="py-1 text-left">Until</span>
             <span className="py-1 text-right">Iqamah</span>
           </div>
-          {rows.map((row) => {
+          {dailyRows.map((row) => {
             const active = row.name === activePrayer;
             return (
               <div
@@ -416,7 +419,7 @@ export default function PrayerTimes({
         </div>
 
         <div
-          className={`gap-4 md:grid-cols-2 ${taraweehDisplay.time ? "lg:grid-cols-6" : "lg:grid-cols-5"} ${compact ? "hidden" : "hidden md:grid"}`}
+          className={`gap-4 md:grid-cols-2 lg:grid-cols-5 ${compact ? "hidden" : "hidden md:grid"}`}
         >
           <PrayerCard
             name="Fajr"
@@ -488,17 +491,6 @@ export default function PrayerTimes({
               {formatTime(times15.isha)}
             </div>
           </PrayerCard>
-
-          {taraweehDisplay.time ? (
-            <PrayerCard
-              name="Taraweeh"
-              iqamah={taraweehDisplay.time}
-              note={taraweehDisplay.note}
-              iqamahClassName="text-xl"
-            >
-              <span className="text-slate-300">After Isha</span>
-            </PrayerCard>
-          ) : null}
         </div>
 
         <div
@@ -536,6 +528,28 @@ export default function PrayerTimes({
               );
             })}
           </div>
+          {taraweehDisplay.time.trim() ? (
+            <div
+              id="taraweeh"
+              className={`rounded-2xl border border-slate-800/80 bg-slate-900/80 p-4 ${compact ? "mt-2" : "mt-4"}`}
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <div className="flex items-baseline gap-2.5">
+                  <span className="text-xs font-bold uppercase tracking-wide text-brand-gold">
+                    Taraweeh
+                  </span>
+                  <span className="text-xs font-medium text-slate-400">
+                    {taraweehDisplay.note
+                      ? `After Isha · ${taraweehDisplay.note}`
+                      : "After Isha"}
+                  </span>
+                </div>
+                <span className="whitespace-nowrap text-sm font-semibold tabular-nums text-white">
+                  {taraweehDisplay.time}
+                </span>
+              </div>
+            </div>
+          ) : null}
         </div>
       </div>
     </section>
