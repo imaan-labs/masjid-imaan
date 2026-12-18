@@ -32,6 +32,7 @@ import {
   type UpcomingDate,
 } from "@/src/lib/lunar/calendarData";
 import { monthExpectation, moonSummary } from "@/src/lib/lunar/hilalWatch";
+import { shouldShowTaraweeh } from "@/src/lib/lunar/ramadanSeason";
 import {
   ACTIVE_CAMPAIGNS_QUERY,
   DONORBOX_URL,
@@ -150,13 +151,16 @@ function clockInstant(label: string, sameDay: Date) {
   );
 }
 
-function resolvePrayerOffset(settingStr: string | undefined, baseTime: Date) {
+function resolvePrayerOffset(
+  settingStr: string | undefined,
+  baseTime: Date,
+): { time: string; note?: string } {
   if (!settingStr?.trim()) return { time: "" };
   const match = settingStr.match(/\+\s*(\d+)\s*(?:min|m)?/i);
   if (!match) return { time: settingStr };
   const minutesToAdd = parseInt(match[1], 10);
   const computed = new Date(baseTime.getTime() + minutesToAdd * 60 * 1000);
-  return { time: formatTime(computed) };
+  return { time: formatTime(computed), note: settingStr };
 }
 
 function offsetBase(label: string, sunset: Date, maghrib: Date, isha: Date) {
@@ -740,6 +744,7 @@ export default function KioskDisplay() {
       active: boolean;
     }[];
     shifts: { shift: string; lecture: string; salah: string }[];
+    taraweeh: { time: string; note?: string } | null;
     activeJumuahShift: 1 | 2 | null;
     nextName: string;
     nextIqamah: string;
@@ -800,12 +805,13 @@ export default function KioskDisplay() {
       offsetBase(schedule.isha, sunset, maghribAt, times.isha),
     );
     const ishaAt = clockInstant(ishaDisplay.time, sunset) ?? times.isha;
-    const taraweehDisplay = schedule.taraweeh.trim()
-      ? resolvePrayerOffset(
-          schedule.taraweeh,
-          offsetBase(schedule.taraweeh, sunset, maghribAt, ishaAt),
-        )
-      : { time: "" };
+    const taraweehDisplay =
+      shouldShowTaraweeh(now) && schedule.taraweeh.trim()
+        ? resolvePrayerOffset(
+            schedule.taraweeh,
+            offsetBase(schedule.taraweeh, sunset, maghribAt, ishaAt),
+          )
+        : { time: "" };
     const rows = resolveIqamahRows({
       sunset,
       ishaAdhan: times.isha,
@@ -834,12 +840,14 @@ export default function KioskDisplay() {
         minutes: row.minutes,
       };
     });
+    const dailyRows = rows.filter((row) => row.name !== "Taraweeh");
     const nowMinutes = chicagoMinutes(now);
-    const upcoming = rows.find((row) => row.sortKey > nowMinutes);
-    const nextPrayer = upcoming ?? rows[0];
+    const upcoming = dailyRows.find((row) => row.sortKey > nowMinutes);
+    const nextPrayer = upcoming ?? dailyRows[0];
     const target = upcoming ? nextPrayer.sortKey : nextPrayer.minutes + 24 * 60;
+    const taraweehTime = taraweehDisplay.time.trim();
     board = {
-      rows: rows.map(({ name, adhan, iqamah, detail }) => ({
+      rows: dailyRows.map(({ name, adhan, iqamah, detail }) => ({
         name,
         adhan,
         iqamah,
@@ -858,6 +866,9 @@ export default function KioskDisplay() {
           salah: schedule.jumuahSecondSalah,
         },
       ],
+      taraweeh: taraweehTime
+        ? { time: taraweehTime, note: taraweehDisplay.note }
+        : null,
       activeJumuahShift,
       nextName: nextPrayer?.name ?? "Fajr",
       nextIqamah: nextPrayer?.iqamah ?? "",
@@ -981,6 +992,21 @@ export default function KioskDisplay() {
                   </div>
                 );
               })}
+              {board?.taraweeh ? (
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-800/80 bg-slate-900/80 px-3 py-[clamp(0.25rem,0.55vh,0.5rem)]">
+                  <p className="whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-[#D4A373]">
+                    Taraweeh
+                  </p>
+                  <p className="truncate text-[clamp(0.7rem,0.8vw,0.85rem)] font-medium text-slate-300">
+                    {board.taraweeh.note
+                      ? `After Isha · ${board.taraweeh.note}`
+                      : "After Isha"}
+                  </p>
+                  <p className="whitespace-nowrap text-[clamp(0.75rem,0.9vw,0.95rem)] font-bold tabular-nums text-white">
+                    {board.taraweeh.time}
+                  </p>
+                </div>
+              ) : null}
             </div>
           </KioskCard>
 
