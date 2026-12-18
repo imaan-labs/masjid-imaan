@@ -350,32 +350,34 @@ function KioskCampaignPanel({ campaign }: { campaign: CampaignProgress }) {
   const showBar = campaign.showProgressBar && campaign.goalAmount > 0;
 
   return (
-    <div className="flex shrink-0 flex-nowrap items-center gap-[clamp(0.35rem,0.7vw,0.6rem)] overflow-hidden rounded-2xl border-2 border-amber-400/80 bg-gradient-to-r from-amber-50/90 via-white to-orange-50/60 px-[clamp(0.45rem,0.8vw,0.85rem)] py-[clamp(0.25rem,0.55vh,0.45rem)] text-slate-900 shadow-md [@media(min-height:850px)]:block [@media(min-height:850px)]:py-[clamp(0.35rem,0.75vh,0.65rem)]">
-      <div className="flex min-w-0 shrink items-center gap-[clamp(0.25rem,0.55vw,0.55rem)] [@media(min-height:850px)]:w-full">
-        <span className="inline-flex shrink-0 animate-pulse items-center gap-1 rounded-full bg-red-600 px-2 py-0.5 text-[clamp(0.5rem,0.7vh,0.65rem)] font-extrabold uppercase tracking-wider text-white shadow-xs">
+    <div className="flex shrink-0 flex-nowrap items-center gap-[clamp(0.35rem,0.7vw,0.6rem)] overflow-hidden rounded-2xl border-2 border-amber-400/80 bg-gradient-to-r from-amber-50/90 via-white to-orange-50/60 px-[clamp(0.45rem,0.8vw,0.85rem)] py-[clamp(0.25rem,0.55vh,0.45rem)] text-slate-900 shadow-md [@media(min-height:850px)]:block [@media(min-height:850px)]:px-3 [@media(min-height:850px)]:py-2.5">
+      <div className="flex min-w-0 shrink items-center gap-[clamp(0.25rem,0.55vw,0.55rem)] [@media(min-height:850px)]:w-full [@media(min-height:850px)]:gap-1.5">
+        <span className="inline-flex shrink-0 animate-pulse items-center gap-1 rounded-full bg-red-600 px-2 py-0.5 text-[clamp(0.5rem,0.7vh,0.65rem)] font-extrabold uppercase tracking-wider text-white shadow-xs [@media(min-height:850px)]:text-[clamp(0.56rem,0.66vw,0.66rem)]">
           <span className="h-1.5 w-1.5 rounded-full bg-white" />
           <span className="[@media(min-height:850px)]:hidden">Urgent</span>
           <span className="hidden [@media(min-height:850px)]:inline">
             Urgent Appeal
           </span>
         </span>
-        <p className="min-w-0 truncate text-[clamp(0.62rem,0.88vh,0.8rem)] font-extrabold text-slate-900 [@media(min-height:850px)]:flex-1">
+        <p className="min-w-0 truncate text-[clamp(0.62rem,0.88vh,0.8rem)] font-extrabold text-slate-900 [@media(min-height:850px)]:shrink-0 [@media(min-height:850px)]:text-[clamp(0.76rem,0.9vw,0.96rem)]">
           {campaign.title}
         </p>
+        {campaign.description ? (
+          <p className="ml-auto hidden min-w-0 flex-1 text-right text-[clamp(0.58rem,0.68vw,0.76rem)] font-medium leading-tight text-slate-600 [@media(min-height:850px)]:block">
+            {campaign.description}
+          </p>
+        ) : null}
         {campaign.deadline ? (
-          <span className="hidden shrink-0 rounded-full bg-amber-200/70 px-2 py-0.5 text-[clamp(0.5rem,0.7vh,0.65rem)] font-bold text-amber-900 [@media(min-height:850px)]:inline-flex">
+          <span
+            className={`hidden shrink-0 rounded-full bg-amber-200/70 px-2 py-0.5 text-[clamp(0.56rem,0.68vw,0.68rem)] font-bold text-amber-900 [@media(min-height:850px)]:inline-flex ${campaign.description ? "" : "ml-auto"}`}
+          >
             ⏳ {campaign.deadline}
           </span>
         ) : null}
       </div>
-      {campaign.description ? (
-        <p className="mt-[clamp(0.15rem,0.4vh,0.3rem)] hidden line-clamp-1 text-[clamp(0.56rem,0.75vh,0.7rem)] text-slate-600 [@media(min-height:850px)]:block [@media(min-height:980px)]:line-clamp-2">
-          {campaign.description}
-        </p>
-      ) : null}
       {showBar ? (
-        <div className="min-w-0 flex-1 [@media(min-height:850px)]:mt-[clamp(0.2rem,0.5vh,0.4rem)] [@media(min-height:850px)]:w-full">
-          <div className="mb-[clamp(0.15rem,0.35vh,0.3rem)] hidden items-baseline justify-between gap-x-3 text-[clamp(0.56rem,0.75vh,0.7rem)] font-semibold text-slate-900 [@media(min-height:910px)]:flex">
+        <div className="min-w-0 flex-1 [@media(min-height:850px)]:mt-1.5 [@media(min-height:850px)]:w-full [@media(min-height:910px)]:mt-2">
+          <div className="mb-1 hidden items-baseline justify-between gap-x-3 text-[clamp(0.68rem,0.8vw,0.85rem)] font-bold text-slate-900 [@media(min-height:910px)]:flex">
             <p>
               {campaignMoney(raised)} Raised of{" "}
               {campaignMoney(campaign.goalAmount)} ({pct}% Funded)
@@ -384,9 +386,9 @@ function KioskCampaignPanel({ campaign }: { campaign: CampaignProgress }) {
               {campaignMoney(remaining)} Remaining Needed
             </p>
           </div>
-          <div className="flex min-w-0 items-center gap-[clamp(0.3rem,0.65vw,0.7rem)]">
+          <div className="flex min-w-0 items-center gap-[clamp(0.3rem,0.65vw,0.7rem)] [@media(min-height:850px)]:gap-3">
             <div
-              className="h-[clamp(0.3rem,0.55vh,0.45rem)] min-w-[2.5rem] flex-1 overflow-hidden rounded-full bg-slate-200"
+              className="h-[clamp(0.3rem,0.55vh,0.45rem)] min-w-[2.5rem] flex-1 overflow-hidden rounded-full bg-slate-200 [@media(min-height:850px)]:h-2 [@media(min-height:910px)]:h-2.5"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={100}
@@ -405,7 +407,7 @@ function KioskCampaignPanel({ campaign }: { campaign: CampaignProgress }) {
                 {compactMoney(remaining)} left
               </span>
             </p>
-            <p className="hidden shrink-0 whitespace-nowrap text-[clamp(0.56rem,0.75vh,0.7rem)] font-semibold text-slate-900 [@media(min-height:850px)]:inline [@media(min-height:910px)]:hidden">
+            <p className="hidden shrink-0 whitespace-nowrap text-[clamp(0.64rem,0.75vw,0.78rem)] font-bold text-slate-900 [@media(min-height:850px)]:inline [@media(min-height:910px)]:hidden">
               {campaignMoney(raised)} / {campaignMoney(campaign.goalAmount)} (
               {pct}%) ·{" "}
               <span className="text-red-700">
