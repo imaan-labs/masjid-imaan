@@ -387,7 +387,8 @@ function KioskCampaignPanel({ campaign }: { campaign: CampaignProgress }) {
               {pct}%) · {campaignMoney(remaining)} left
             </p>
             <p className="shrink-0 whitespace-nowrap text-[clamp(0.56rem,0.75vh,0.7rem)] font-semibold text-slate-700 [@media(min-height:760px)]:hidden">
-              {pct}%
+              {campaignMoney(raised)} / {campaignMoney(campaign.goalAmount)} (
+              {pct}%)
             </p>
           </div>
         </div>
