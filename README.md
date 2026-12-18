@@ -23,8 +23,7 @@ This project provides prayer times, Hilāl lunar calendar tools, a community bul
 
 ### Lobby displays
 
-- **Kiosk (`/kiosk`):** Full-screen lobby layout — prayer board, flyer stage, Ways to Give (QR grid with Zeffy Ops / Property / Donorbox, Zelle, fundraiser strip), clock, and Hilāl. Reloads at midnight and noon America/Chicago.
-- **Smartboard / display (`/display`):** Locked lobby view for prayers, flyers, and giving without site chrome.
+- **Kiosk (`/kiosk`):** Full-screen lobby layout — prayer board, flyer stage, Ways to Give (QR grid with Zeffy Ops / Property / Donorbox, Zelle, fundraiser strip), clock, Hilāl, and automatic sunrise/sunset day/night theme cycle. Reloads at midnight and noon America/Chicago. Append `?hideControls=true` to hide flyer navigation buttons for passive TV displays (and optionally `?theme=day` or `?theme=night` to preview a theme).
 
 ---
 
@@ -88,12 +87,12 @@ PUBLIC_SANITY_PROJECT_ID=zy8zabah
 PUBLIC_SANITY_DATASET=production
 ```
 
-| Variable | Used by | Notes |
-| -------- | ------- | ----- |
-| `PUBLIC_SANITY_PROJECT_ID` | App (Sanity client) | Defaults to `zy8zabah` if unset |
-| `PUBLIC_SANITY_DATASET` | App (Sanity client) | Defaults to `production` if unset |
-| `SANITY_WRITE_TOKEN` | `npm run seed`, `npm run upload:gallery` | Editor token required for write scripts |
-| `SANITY_API_WRITE_TOKEN` | `npm run upload:gallery` | Alternate name accepted by the upload script |
+| Variable                   | Used by                                  | Notes                                        |
+| -------------------------- | ---------------------------------------- | -------------------------------------------- |
+| `PUBLIC_SANITY_PROJECT_ID` | App (Sanity client)                      | Defaults to `zy8zabah` if unset              |
+| `PUBLIC_SANITY_DATASET`    | App (Sanity client)                      | Defaults to `production` if unset            |
+| `SANITY_WRITE_TOKEN`       | `npm run seed`, `npm run upload:gallery` | Editor token required for write scripts      |
+| `SANITY_API_WRITE_TOKEN`   | `npm run upload:gallery`                 | Alternate name accepted by the upload script |
 
 Public reads use the Sanity CDN. Donation URLs (Donorbox, Zeffy Ops/Property, LaunchGood, etc.) are configured in `src/lib/sanity.ts`, not env vars.
 
@@ -111,14 +110,13 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Useful routes while developing:
 
-| Route | Purpose |
-| ----- | ------- |
-| `/` | Homepage |
-| `/kiosk` | Lobby kiosk |
-| `/display` | Smartboard display |
-| `/ramadan` | Ramadan timetable |
-| `/bulletin` | Full flyer board |
-| `/admin` | Sanity Studio |
+| Route       | Purpose                                                |
+| ----------- | ------------------------------------------------------ |
+| `/`         | Homepage                                               |
+| `/kiosk`    | Lobby kiosk (`?hideControls=true` hides flyer buttons) |
+| `/ramadan`  | Ramadan timetable                                      |
+| `/bulletin` | Full flyer board                                       |
+| `/admin`    | Sanity Studio                                          |
 
 ### Sanity Studio
 
@@ -132,15 +130,15 @@ npm run studio
 
 ### Available Scripts
 
-| Script | Command | Purpose |
-| ------ | ------- | ------- |
-| `npm run dev` | `next dev` | Next.js development server |
-| `npm run build` | `next build` | Production build |
-| `npm run start` | `next start` | Production server |
-| `npm run studio` | `sanity dev --port 3333` | Standalone Sanity Studio |
-| `npm run seed` | `node scripts/seed-sanity.mjs` | Seed Sanity (needs write token) |
+| Script                   | Command                           | Purpose                                   |
+| ------------------------ | --------------------------------- | ----------------------------------------- |
+| `npm run dev`            | `next dev`                        | Next.js development server                |
+| `npm run build`          | `next build`                      | Production build                          |
+| `npm run start`          | `next start`                      | Production server                         |
+| `npm run studio`         | `sanity dev --port 3333`          | Standalone Sanity Studio                  |
+| `npm run seed`           | `node scripts/seed-sanity.mjs`    | Seed Sanity (needs write token)           |
 | `npm run upload:gallery` | `node scripts/upload-gallery.mjs` | Upload gallery images (needs write token) |
-| `npm run lint` | `next lint` | ESLint |
+| `npm run lint`           | `next lint`                       | ESLint                                    |
 
 ---
 
