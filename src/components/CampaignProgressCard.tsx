@@ -87,8 +87,8 @@ export default function CampaignProgressCard({
           <div
             className={`flex flex-wrap items-center gap-2 ${compact ? "mb-0.5" : "mb-1"}`}
           >
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-xs">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
+            <span className="inline-flex animate-pulse items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-xs">
+              <span className="h-1.5 w-1.5 rounded-full bg-white" />
               Urgent Appeal
             </span>
             {campaign.deadline ? (
