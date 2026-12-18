@@ -10,10 +10,8 @@ import RamadanSeasonBanner from "@/src/components/RamadanSeasonBanner";
 export default function SiteFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const studio = pathname.startsWith("/admin");
-  const display = pathname === "/display" || pathname === "/display/";
   const kiosk = pathname === "/kiosk" || pathname === "/kiosk/";
-  const lobby = display || kiosk;
-  const bare = studio || lobby;
+  const bare = studio || kiosk;
 
   useEffect(() => {
     if (!bare) return;
@@ -45,13 +43,7 @@ export default function SiteFrame({ children }: { children: React.ReactNode }) {
   if (bare) {
     return (
       <div
-        className={
-          kiosk
-            ? "bg-slate-50 font-sans text-slate-900"
-            : display
-              ? "bg-[#0B1924]"
-              : undefined
-        }
+        className={kiosk ? "bg-slate-50 font-sans text-slate-900" : undefined}
         style={{
           height: "100vh",
           width: "100vw",

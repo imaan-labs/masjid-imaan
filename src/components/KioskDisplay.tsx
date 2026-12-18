@@ -17,6 +17,12 @@ import {
 } from "adhan";
 import { MoonPhase } from "astronomy-engine";
 import { getActiveSalah, islamicMidnight } from "@/src/lib/activeSalah";
+import {
+  displayThemeVars,
+  getDisplayThemeMode,
+  readDisplayThemeOverride,
+  type DisplayThemeMode,
+} from "@/src/lib/displayTheme";
 import { resolveIqamahRows } from "@/src/lib/iqamahTime";
 import { MELISSA } from "@/src/lib/melissa";
 import {
@@ -282,8 +288,11 @@ function KioskCard({
   const highlight =
     tone === "dark"
       ? "border-[#D4A373] ring-2 ring-[#D4A373]/40"
-      : "border-[#2E6575] ring-2 ring-[#2E6575]/25";
-  const resting = tone === "dark" ? "border-slate-800" : "border-slate-200/80";
+      : "border-[var(--disp-accent)] ring-2 ring-[var(--disp-accent)]/25";
+  const resting =
+    tone === "dark"
+      ? "border-[var(--disp-anchor-border)]"
+      : "border-[var(--disp-card-border)]";
 
   return (
     <section
@@ -337,40 +346,40 @@ function KioskCampaignPanel({ campaign }: { campaign: CampaignProgress }) {
   const showBar = campaign.showProgressBar && campaign.goalAmount > 0;
 
   return (
-    <div className="shrink-0 border-t border-slate-200/80 pt-[clamp(0.3rem,0.8vh,0.65rem)]">
+    <div className="shrink-0 border-t border-[var(--disp-card-border)] pt-[clamp(0.3rem,0.8vh,0.65rem)]">
       <div className="flex min-w-0 items-center gap-[clamp(0.3rem,0.7vw,0.55rem)]">
         <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-600 px-2 py-0.5 text-[clamp(0.5rem,0.7vh,0.65rem)] font-extrabold uppercase tracking-wider text-white">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
           Urgent
         </span>
-        <p className="min-w-0 flex-1 truncate text-[clamp(0.65rem,0.95vh,0.8rem)] font-extrabold text-slate-900">
+        <p className="min-w-0 flex-1 truncate text-[clamp(0.65rem,0.95vh,0.8rem)] font-extrabold text-[var(--disp-text)]">
           {campaign.title}
         </p>
         {campaign.deadline ? (
-          <span className="hidden shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[clamp(0.5rem,0.7vh,0.65rem)] font-bold text-amber-900 [@media(min-height:760px)]:inline-flex">
+          <span className="hidden shrink-0 rounded-full bg-[var(--disp-deadline-bg)] px-2 py-0.5 text-[clamp(0.5rem,0.7vh,0.65rem)] font-bold text-[var(--disp-deadline-text)] [@media(min-height:760px)]:inline-flex">
             ⏳ {campaign.deadline}
           </span>
         ) : null}
       </div>
       {campaign.description ? (
-        <p className="mt-[clamp(0.15rem,0.4vh,0.3rem)] hidden line-clamp-1 text-[clamp(0.56rem,0.75vh,0.7rem)] text-slate-600 [@media(min-height:820px)]:block [@media(min-height:980px)]:line-clamp-2">
+        <p className="mt-[clamp(0.15rem,0.4vh,0.3rem)] hidden line-clamp-1 text-[clamp(0.56rem,0.75vh,0.7rem)] text-[var(--disp-text-secondary)] [@media(min-height:820px)]:block [@media(min-height:980px)]:line-clamp-2">
           {campaign.description}
         </p>
       ) : null}
       {showBar ? (
         <div className="mt-[clamp(0.2rem,0.5vh,0.4rem)]">
-          <div className="mb-[clamp(0.15rem,0.35vh,0.3rem)] hidden items-baseline justify-between gap-x-3 text-[clamp(0.56rem,0.75vh,0.7rem)] font-semibold text-slate-700 [@media(min-height:900px)]:flex">
+          <div className="mb-[clamp(0.15rem,0.35vh,0.3rem)] hidden items-baseline justify-between gap-x-3 text-[clamp(0.56rem,0.75vh,0.7rem)] font-semibold text-[var(--disp-text-secondary)] [@media(min-height:900px)]:flex">
             <p>
               {campaignMoney(raised)} Raised of{" "}
               {campaignMoney(campaign.goalAmount)} ({pct}% Funded)
             </p>
-            <p className="text-red-700">
+            <p className="text-[var(--disp-remaining)]">
               {campaignMoney(remaining)} Remaining Needed
             </p>
           </div>
           <div className="flex min-w-0 items-center gap-[clamp(0.4rem,0.8vw,0.75rem)]">
             <div
-              className="h-[clamp(0.3rem,0.55vh,0.45rem)] min-w-0 flex-1 overflow-hidden rounded-full bg-slate-200"
+              className="h-[clamp(0.3rem,0.55vh,0.45rem)] min-w-0 flex-1 overflow-hidden rounded-full bg-[var(--disp-progress-track)]"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={100}
@@ -382,11 +391,11 @@ function KioskCampaignPanel({ campaign }: { campaign: CampaignProgress }) {
                 style={{ width: `${barWidth}%` }}
               />
             </div>
-            <p className="hidden shrink-0 whitespace-nowrap text-[clamp(0.56rem,0.75vh,0.7rem)] font-semibold text-slate-700 [@media(min-height:760px)]:inline [@media(min-height:900px)]:hidden">
+            <p className="hidden shrink-0 whitespace-nowrap text-[clamp(0.56rem,0.75vh,0.7rem)] font-semibold text-[var(--disp-text-secondary)] [@media(min-height:760px)]:inline [@media(min-height:900px)]:hidden">
               {campaignMoney(raised)} / {campaignMoney(campaign.goalAmount)} (
               {pct}%) · {campaignMoney(remaining)} left
             </p>
-            <p className="shrink-0 whitespace-nowrap text-[clamp(0.56rem,0.75vh,0.7rem)] font-semibold text-slate-700 [@media(min-height:760px)]:hidden">
+            <p className="shrink-0 whitespace-nowrap text-[clamp(0.56rem,0.75vh,0.7rem)] font-semibold text-[var(--disp-text-secondary)] [@media(min-height:760px)]:hidden">
               {campaignMoney(raised)} / {campaignMoney(campaign.goalAmount)} (
               {pct}%)
             </p>
@@ -438,12 +447,12 @@ function QrTile({
   return (
     <div className={`min-w-0 ${className}`.trim()}>
       <div
-        className="mx-auto block aspect-square w-full max-w-[clamp(72px,min(12vh,14vw),126px)] rounded-xl border border-slate-200/90 bg-slate-50 p-[clamp(0.2rem,0.45vh,0.35rem)] [&_svg]:block [&_svg]:h-full [&_svg]:w-full"
+        className="mx-auto block aspect-square w-full max-w-[clamp(72px,min(12vh,14vw),126px)] rounded-xl border border-[var(--disp-qr-pad-border)] bg-[var(--disp-qr-pad)] p-[clamp(0.2rem,0.45vh,0.35rem)] [&_svg]:block [&_svg]:h-full [&_svg]:w-full"
         dangerouslySetInnerHTML={markup ? { __html: markup } : undefined}
         role="img"
         aria-label={label}
       />
-      <p className="mt-[clamp(0.15rem,0.4vh,0.35rem)] truncate text-center text-[clamp(0.56rem,0.75vh,0.7rem)] font-bold leading-tight text-slate-700">
+      <p className="mt-[clamp(0.15rem,0.4vh,0.35rem)] truncate text-center text-[clamp(0.56rem,0.75vh,0.7rem)] font-bold leading-tight text-[var(--disp-text-secondary)]">
         {label}
       </p>
     </div>
@@ -463,9 +472,21 @@ export default function KioskDisplay() {
   const [lunar, setLunar] = useState<LunarSnapshot | null>(null);
   const [exitOpen, setExitOpen] = useState(false);
   const [exitActivity, setExitActivity] = useState(0);
+  const [themeOverride, setThemeOverride] = useState<DisplayThemeMode | null>(
+    null,
+  );
+  const [hideControls, setHideControls] = useState(false);
   const fadeReady = useRef(false);
   const exitTaps = useRef<number[]>([]);
   const brandPoint = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    setThemeOverride(readDisplayThemeOverride());
+    const params = new URLSearchParams(window.location.search);
+    setHideControls(
+      params.get("hideControls")?.trim().toLowerCase() === "true",
+    );
+  }, []);
 
   useEffect(() => {
     if (!exitOpen) return;
@@ -719,12 +740,13 @@ export default function KioskDisplay() {
       active: boolean;
     }[];
     shifts: { shift: string; lecture: string; salah: string }[];
-    isJumuahActive: boolean;
+    activeJumuahShift: 1 | 2 | null;
     nextName: string;
     nextIqamah: string;
     countdown: string;
     dateLabel: string;
   } | null = null;
+  let themeMode: DisplayThemeMode = themeOverride ?? "day";
 
   if (now) {
     const date = melissaCalendarDate(now);
@@ -755,7 +777,9 @@ export default function KioskDisplay() {
       CalculationMethod.Karachi(),
     ).fajr;
     const windows = prayerWindows(times, timesHanafi, nextFajr);
-    const { activePrayers, isJumuahActive } = getActiveSalah({
+    themeMode =
+      themeOverride ?? getDisplayThemeMode(now, times.sunrise, times.maghrib);
+    const { activePrayer, activeJumuahShift } = getActiveSalah({
       now,
       coordinates,
       today: date,
@@ -764,6 +788,9 @@ export default function KioskDisplay() {
       timesHanafi,
       nextFajr,
       timeZone: TIME_ZONE,
+      jumuahSecondStartLabel:
+        schedule.jumuahSecondLecture.trim() ||
+        schedule.jumuahSecondSalah.trim(),
     });
     const sunset = times.maghrib;
     const maghribDisplay = resolvePrayerOffset(schedule.maghrib, sunset);
@@ -817,7 +844,7 @@ export default function KioskDisplay() {
         adhan,
         iqamah,
         detail,
-        active: activePrayers.has(name),
+        active: name === activePrayer,
       })),
       shifts: [
         {
@@ -831,7 +858,7 @@ export default function KioskDisplay() {
           salah: schedule.jumuahSecondSalah,
         },
       ],
-      isJumuahActive,
+      activeJumuahShift,
       nextName: nextPrayer?.name ?? "Fajr",
       nextIqamah: nextPrayer?.iqamah ?? "",
       countdown: countdownClock(now, target),
@@ -847,19 +874,24 @@ export default function KioskDisplay() {
 
   return (
     <div
-      className="flex h-screen w-screen select-none flex-col overflow-hidden bg-slate-50 font-sans text-slate-900 antialiased"
+      data-display-theme={themeMode}
+      className="display-theme-surface flex h-screen w-screen select-none flex-col overflow-hidden bg-[var(--disp-bg)] font-sans text-[var(--disp-text)] antialiased"
       onContextMenu={(event) => event.preventDefault()}
       onDragStart={(event) => event.preventDefault()}
-      style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none" }}
+      style={{
+        ...displayThemeVars(themeMode),
+        WebkitTouchCallout: "none",
+        WebkitUserSelect: "none",
+      }}
     >
       <div className="grid min-h-0 flex-1 grid-cols-[40fr_60fr] grid-rows-[minmax(0,1fr)] gap-[clamp(0.65rem,1.2vw,1.25rem)] px-[clamp(0.65rem,1.2vw,1.25rem)] pb-[clamp(0.35rem,0.6vh,0.55rem)] pt-[clamp(0.65rem,1.2vw,1.25rem)]">
         <div className="flex h-full min-h-0 flex-col gap-[clamp(0.45rem,0.9vh,0.75rem)]">
           <KioskCard
             label="Prayer and Jumu'ah schedule"
             tone="dark"
-            className="rounded-3xl bg-slate-950/95 p-[clamp(0.65rem,1.1vh,1rem)] text-white shadow-lg"
+            className="rounded-3xl bg-[var(--disp-anchor)] p-[clamp(0.65rem,1.1vh,1rem)] text-white shadow-lg"
           >
-            <div className="rounded-2xl border border-slate-800/80 bg-slate-900/80 px-3.5 py-[clamp(0.4rem,0.8vh,0.7rem)]">
+            <div className="rounded-2xl border border-[var(--disp-anchor-border)] bg-[var(--disp-anchor-soft)] px-3.5 py-[clamp(0.4rem,0.8vh,0.7rem)]">
               <div className="flex min-w-0 items-baseline justify-between gap-3">
                 <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                   <p className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-[#D4A373]">
@@ -900,7 +932,7 @@ export default function KioskDisplay() {
               return (
                 <div
                   key={row.name}
-                  className={`my-0 grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,0.9fr)] items-center border-b border-slate-800/80 px-2.5 py-[clamp(0.2rem,0.55vh,0.5rem)] ${active ? "rounded-lg bg-slate-800/70 ring-1 ring-[#D4A373]/40" : ""}`}
+                  className={`my-0 grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,0.9fr)] items-center border-b border-slate-800/80 px-2.5 py-[clamp(0.2rem,0.55vh,0.5rem)] ${active ? "rounded-lg bg-slate-800/70" : ""}`}
                 >
                   <span
                     className={`text-[clamp(0.875rem,1.05vw,1.15rem)] font-bold ${active ? "text-[#D4A373]" : "text-white"}`}
@@ -924,34 +956,39 @@ export default function KioskDisplay() {
               );
             })}
             <div className="mt-2 flex flex-col gap-1.5">
-              {(board?.shifts ?? []).map((shift) => (
-                <div
-                  key={shift.shift}
-                  className={`flex items-center justify-between gap-3 rounded-2xl border px-3 py-[clamp(0.25rem,0.55vh,0.5rem)] transition-colors duration-200 ${
-                    board?.isJumuahActive
-                      ? "border-[#D4A373] bg-[#D4A373]/15 ring-1 ring-[#D4A373]/40"
-                      : "border-slate-800/80 bg-slate-900/80"
-                  }`}
-                >
-                  <p className="whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-[#D4A373]">
-                    {shift.shift}
-                  </p>
-                  <p className="whitespace-nowrap text-[clamp(0.75rem,0.9vw,0.95rem)] font-bold text-white">
-                    Lecture: {shift.lecture}
-                  </p>
-                  <p className="whitespace-nowrap text-[clamp(0.75rem,0.9vw,0.95rem)] font-semibold text-slate-300">
-                    Salah: {shift.salah}
-                  </p>
-                </div>
-              ))}
+              {(board?.shifts ?? []).map((shift, idx) => {
+                const active = board?.activeJumuahShift === idx + 1;
+                return (
+                  <div
+                    key={shift.shift}
+                    className={`flex items-center justify-between gap-3 rounded-2xl border border-slate-800/80 px-3 py-[clamp(0.25rem,0.55vh,0.5rem)] transition-colors duration-200 ${
+                      active ? "bg-slate-800/70" : "bg-slate-900/80"
+                    }`}
+                  >
+                    <p
+                      className={`whitespace-nowrap text-[11px] font-bold uppercase tracking-wider ${
+                        active ? "text-[#D4A373]" : "text-slate-300"
+                      }`}
+                    >
+                      {shift.shift}
+                    </p>
+                    <p className="whitespace-nowrap text-[clamp(0.75rem,0.9vw,0.95rem)] font-bold text-white">
+                      Lecture: {shift.lecture}
+                    </p>
+                    <p className="whitespace-nowrap text-[clamp(0.75rem,0.9vw,0.95rem)] font-semibold text-slate-300">
+                      Salah: {shift.salah}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
           </KioskCard>
 
           <KioskCard
             label="Ways to give"
-            className="flex min-h-0 grow flex-col rounded-2xl border border-slate-200/80 bg-white p-[clamp(0.55rem,1.2vh,1.15rem)] shadow-sm"
+            className="display-theme-surface flex min-h-0 grow flex-col rounded-2xl bg-[var(--disp-card)] p-[clamp(0.55rem,1.2vh,1.15rem)] shadow-sm"
           >
-            <p className="text-[clamp(0.62rem,0.85vh,0.75rem)] font-bold uppercase tracking-wider text-[#2E6575]">
+            <p className="text-[clamp(0.62rem,0.85vh,0.75rem)] font-bold uppercase tracking-wider text-[var(--disp-accent-text)]">
               Ways to Give
             </p>
             <div className="mt-[clamp(0.35rem,0.9vh,0.75rem)] flex min-h-0 flex-1 flex-col justify-between gap-[clamp(0.35rem,1vh,0.85rem)]">
@@ -968,18 +1005,18 @@ export default function KioskDisplay() {
                   ))}
                 </div>
                 <div className="flex min-w-0 items-stretch gap-[clamp(0.4rem,1vw,0.75rem)]">
-                  <p className="shrink-0 self-center text-[clamp(0.56rem,0.75vh,0.7rem)] font-bold uppercase tracking-wider text-[#2E6575]">
+                  <p className="shrink-0 self-center text-[clamp(0.56rem,0.75vh,0.7rem)] font-bold uppercase tracking-wider text-[var(--disp-accent-text)]">
                     Zelle
                   </p>
                   {ZELLE_CARDS.map((card) => (
                     <div
                       key={card.email}
-                      className="min-w-0 flex-1 rounded-xl border border-slate-200/80 bg-slate-50/90 px-[clamp(0.45rem,0.9vw,0.75rem)] py-[clamp(0.25rem,0.7vh,0.5rem)]"
+                      className="display-theme-surface min-w-0 flex-1 rounded-xl border border-[var(--disp-subcard-border)] bg-[var(--disp-subcard)] px-[clamp(0.45rem,0.9vw,0.75rem)] py-[clamp(0.25rem,0.7vh,0.5rem)]"
                     >
-                      <p className="text-[clamp(0.5rem,0.7vh,0.65rem)] font-bold uppercase tracking-wider text-[#2E6575]">
+                      <p className="text-[clamp(0.5rem,0.7vh,0.65rem)] font-bold uppercase tracking-wider text-[var(--disp-accent-text)]">
                         {card.label}
                       </p>
-                      <p className="mt-[clamp(0.1rem,0.3vh,0.25rem)] break-words text-[clamp(0.62rem,0.8vw,0.8rem)] font-bold leading-snug text-slate-900">
+                      <p className="mt-[clamp(0.1rem,0.3vh,0.25rem)] break-words text-[clamp(0.62rem,0.8vw,0.8rem)] font-bold leading-snug text-[var(--disp-text)]">
                         {card.email}
                       </p>
                     </div>
@@ -994,7 +1031,7 @@ export default function KioskDisplay() {
         <div className="flex h-full min-h-0 flex-col gap-[clamp(0.45rem,0.9vh,0.75rem)]">
           <KioskCard
             label="Clock and date"
-            className="shrink-0 rounded-3xl bg-white px-5 py-[clamp(0.6rem,1.1vh,1rem)] shadow-sm"
+            className="display-theme-surface shrink-0 rounded-3xl bg-[var(--disp-card)] px-5 py-[clamp(0.6rem,1.1vh,1rem)] shadow-sm"
           >
             <div className="flex items-center justify-between gap-4">
               <div
@@ -1014,40 +1051,40 @@ export default function KioskDisplay() {
                   className="h-[clamp(2.5rem,4.8vh,3.75rem)] w-auto"
                 />
                 <div className="min-w-0">
-                  <p className="truncate font-heading text-[clamp(0.95rem,1.15vw,1.25rem)] font-extrabold tracking-tight text-slate-900">
+                  <p className="truncate font-heading text-[clamp(0.95rem,1.15vw,1.25rem)] font-extrabold tracking-tight text-[var(--disp-text)]">
                     Imaan Masjid
                   </p>
-                  <p className="text-[clamp(0.7rem,0.8vw,0.85rem)] font-medium text-slate-600">
+                  <p className="text-[clamp(0.7rem,0.8vw,0.85rem)] font-medium text-[var(--disp-text-secondary)]">
                     Melissa, TX
                   </p>
                 </div>
               </div>
               <div className="min-w-0 text-center">
-                <p className="text-[clamp(0.7rem,0.85vw,0.9rem)] font-bold text-slate-900">
+                <p className="text-[clamp(0.7rem,0.85vw,0.9rem)] font-bold text-[var(--disp-text)]">
                   {board?.dateLabel ?? "Loading the date…"}
                 </p>
-                <p className="mt-0.5 text-[clamp(0.7rem,0.85vw,0.9rem)] font-bold text-slate-900">
+                <p className="mt-0.5 text-[clamp(0.7rem,0.85vw,0.9rem)] font-bold text-[var(--disp-text)]">
                   {lunar?.hijri ?? "Loading the Hijri date…"}
                 </p>
               </div>
-              <p className="shrink-0 font-heading text-[clamp(1.75rem,2.4vw,2.75rem)] font-extrabold tabular-nums leading-none text-slate-900">
+              <p className="shrink-0 font-heading text-[clamp(1.75rem,2.4vw,2.75rem)] font-extrabold tabular-nums leading-none text-[var(--disp-text)]">
                 {now ? formatClock(now) : "--:--:-- --"}
               </p>
             </div>
             {lunar?.upcoming ? (
-              <div className="mt-[clamp(0.35rem,0.7vh,0.6rem)] flex min-w-0 items-center justify-between gap-2 border-t border-slate-200/80 pt-[clamp(0.3rem,0.6vh,0.5rem)]">
+              <div className="mt-[clamp(0.35rem,0.7vh,0.6rem)] flex min-w-0 items-center justify-between gap-2 border-t border-[var(--disp-card-border)] pt-[clamp(0.3rem,0.6vh,0.5rem)]">
                 <div className="flex min-w-0 items-center gap-2">
-                  <span className="shrink-0 rounded-full bg-[#2E6575]/10 px-2 py-0.5 text-[clamp(0.55rem,0.7vh,0.65rem)] font-bold uppercase tracking-wider text-[#2E6575]">
+                  <span className="shrink-0 rounded-full bg-[var(--disp-accent-soft)] px-2 py-0.5 text-[clamp(0.55rem,0.7vh,0.65rem)] font-bold uppercase tracking-wider text-[var(--disp-accent-text)]">
                     {lunar.upcoming.when}
                   </span>
-                  <p className="min-w-0 truncate text-[clamp(0.68rem,0.85vw,0.85rem)] font-bold text-slate-900">
+                  <p className="min-w-0 truncate text-[clamp(0.68rem,0.85vw,0.85rem)] font-bold text-[var(--disp-text)]">
                     {lunar.upcoming.label}
                   </p>
-                  <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[clamp(0.55rem,0.7vh,0.65rem)] font-semibold text-amber-900">
+                  <span className="shrink-0 rounded-full bg-[var(--disp-deadline-bg)] px-2 py-0.5 text-[clamp(0.55rem,0.7vh,0.65rem)] font-semibold text-[var(--disp-deadline-text)]">
                     {lunar.upcoming.ruling}
                   </span>
                 </div>
-                <p className="shrink-0 whitespace-nowrap text-[clamp(0.65rem,0.8vw,0.8rem)] font-semibold text-slate-600">
+                <p className="shrink-0 whitespace-nowrap text-[clamp(0.65rem,0.8vw,0.8rem)] font-semibold text-[var(--disp-text-secondary)]">
                   {lunar.upcoming.hijriLabel} · {lunar.upcoming.gregorianLabel}
                 </p>
               </div>
@@ -1057,7 +1094,7 @@ export default function KioskDisplay() {
           <KioskCard
             label="Tonight's Hilāl"
             tone="dark"
-            className="flex shrink-0 items-center gap-4 rounded-3xl bg-slate-950/95 px-4 py-[clamp(0.45rem,0.8vh,0.75rem)] text-white shadow-md"
+            className="flex shrink-0 items-center gap-4 rounded-3xl bg-[var(--disp-anchor)] px-4 py-[clamp(0.45rem,0.8vh,0.75rem)] text-white shadow-md"
           >
             <div className="flex shrink-0 flex-col items-center">
               <svg
@@ -1117,39 +1154,42 @@ export default function KioskDisplay() {
               ready={flyersReady}
               startedAt={startedAt}
               onSwipe={swipe}
+              hideControls={hideControls}
             />
           </div>
         </div>
       </div>
-      <footer className="flex shrink-0 items-center justify-between gap-4 border-t border-slate-200/80 bg-white/90 px-[clamp(0.75rem,1.2vw,1.25rem)] py-[clamp(0.25rem,0.5vh,0.45rem)] text-[clamp(0.62rem,0.78vw,0.8rem)] font-semibold text-slate-600">
+      <footer className="display-theme-surface flex shrink-0 items-center justify-between gap-4 border-t border-[var(--disp-card-border)] bg-[var(--disp-footer-bg)] px-[clamp(0.75rem,1.2vw,1.25rem)] py-[clamp(0.25rem,0.5vh,0.45rem)] text-[clamp(0.62rem,0.78vw,0.8rem)] font-semibold text-[var(--disp-text-secondary)]">
         <p className="truncate">
           Imaan Masjid · 1010 Milrany Ln, Melissa, TX 75454
         </p>
-        <p className="shrink-0 whitespace-nowrap text-slate-900">
+        <p className="shrink-0 whitespace-nowrap text-[var(--disp-text)]">
           Contact:{" "}
-          <span className="font-bold text-[#2E6575]">info@imaanmasjid.org</span>{" "}
+          <span className="font-bold text-[var(--disp-accent-text)]">
+            info@imaanmasjid.org
+          </span>{" "}
           · imaanmasjid.org
         </p>
       </footer>
       {exitOpen ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--disp-backdrop)] p-6"
           role="dialog"
           aria-modal="true"
           aria-label="Admin exit"
           onPointerDown={() => setExitActivity((value) => value + 1)}
         >
-          <div className="w-full max-w-xs rounded-3xl border border-slate-200/80 bg-white p-5 shadow-lg">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#2E6575]">
+          <div className="w-full max-w-xs rounded-3xl border border-[var(--disp-card-border)] bg-[var(--disp-card)] p-5 shadow-lg">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--disp-accent-text)]">
               Admin
             </p>
-            <p className="mt-1 font-heading text-lg font-extrabold text-slate-900">
+            <p className="mt-1 font-heading text-lg font-extrabold text-[var(--disp-text)]">
               Leave the kiosk?
             </p>
             <div className="mt-4 flex flex-col gap-2">
               <button
                 type="button"
-                className="rounded-xl bg-[#2E6575] px-4 py-3 text-sm font-bold text-white"
+                className="rounded-xl bg-[var(--disp-cta-bg)] px-4 py-3 text-sm font-bold text-[var(--disp-cta-text)]"
                 onClick={() => {
                   window.location.href = "/";
                 }}
@@ -1158,7 +1198,7 @@ export default function KioskDisplay() {
               </button>
               <button
                 type="button"
-                className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-900"
+                className="rounded-xl border border-[var(--disp-subcard-border)] bg-[var(--disp-subcard)] px-4 py-3 text-sm font-bold text-[var(--disp-text)]"
                 onClick={() => {
                   window.location.href = "/admin";
                 }}
@@ -1167,7 +1207,7 @@ export default function KioskDisplay() {
               </button>
               <button
                 type="button"
-                className="rounded-xl px-4 py-3 text-sm font-semibold text-slate-600"
+                className="rounded-xl px-4 py-3 text-sm font-semibold text-[var(--disp-text-secondary)]"
                 onClick={() => setExitOpen(false)}
               >
                 Cancel
@@ -1188,6 +1228,7 @@ function FlyerStage({
   ready,
   startedAt,
   onSwipe,
+  hideControls = false,
 }: {
   flyer: KioskFlyer | null;
   count: number;
@@ -1196,14 +1237,15 @@ function FlyerStage({
   ready: boolean;
   startedAt: number;
   onSwipe: (direction: 1 | -1) => void;
+  hideControls?: boolean;
 }) {
   if (!ready) {
     return (
       <KioskCard
         label="Community flyers"
-        className="relative flex h-full min-h-0 flex-col justify-center overflow-hidden rounded-3xl bg-white p-5 shadow-sm"
+        className="display-theme-surface relative flex h-full min-h-0 flex-col justify-center overflow-hidden rounded-3xl bg-[var(--disp-card)] p-5 shadow-sm"
       >
-        <p className="text-center text-lg font-semibold text-slate-600">
+        <p className="text-center text-lg font-semibold text-[var(--disp-text-secondary)]">
           Loading community flyers…
         </p>
       </KioskCard>
@@ -1214,16 +1256,16 @@ function FlyerStage({
     return (
       <KioskCard
         label="Community flyers"
-        className="relative flex h-full min-h-0 flex-col justify-between overflow-hidden rounded-3xl bg-white p-5 shadow-sm"
+        className="display-theme-surface relative flex h-full min-h-0 flex-col justify-between overflow-hidden rounded-3xl bg-[var(--disp-card)] p-5 shadow-sm"
       >
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#2E6575]">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--disp-accent-text)]">
             Imaan Masjid · Melissa, TX
           </p>
-          <p className="mt-6 font-heading text-5xl font-extrabold tracking-tight text-slate-900">
+          <p className="mt-6 font-heading text-5xl font-extrabold tracking-tight text-[var(--disp-text)]">
             Assalamu Alaikum
           </p>
-          <p className="mt-3 max-w-2xl text-2xl leading-snug text-slate-600">
+          <p className="mt-3 max-w-2xl text-2xl leading-snug text-[var(--disp-text-secondary)]">
             Welcome. Please make yourselves at home in the house of Allah.
           </p>
         </div>
@@ -1236,18 +1278,22 @@ function FlyerStage({
           ].map(([title, detail]) => (
             <div
               key={title}
-              className="rounded-2xl border border-slate-200/80 bg-slate-50 px-4 py-3"
+              className="rounded-2xl border border-[var(--disp-subcard-border)] bg-[var(--disp-subcard)] px-4 py-3"
             >
-              <p className="text-base font-bold text-slate-900">{title}</p>
-              <p className="mt-1 text-sm leading-5 text-slate-600">{detail}</p>
+              <p className="text-base font-bold text-[var(--disp-text)]">
+                {title}
+              </p>
+              <p className="mt-1 text-sm leading-5 text-[var(--disp-text-secondary)]">
+                {detail}
+              </p>
             </div>
           ))}
         </div>
-        <div className="rounded-2xl border border-[#2E6575]/20 bg-[#2E6575]/10 px-5 py-4">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#2E6575]">
+        <div className="rounded-2xl border border-[var(--disp-callout-border)] bg-[var(--disp-callout-bg)] px-5 py-4">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--disp-callout-kicker)]">
             Sadaqah Jariyah
           </p>
-          <p className="mt-2 max-w-3xl text-xl leading-snug text-slate-900">
+          <p className="mt-2 max-w-3xl text-xl leading-snug text-[var(--disp-callout-text)]">
             A gift toward this masjid keeps benefiting the community after you
             leave. Scan a code on the left to give.
           </p>
@@ -1260,20 +1306,20 @@ function FlyerStage({
     <KioskCard
       label="Community flyers"
       onSwipe={onSwipe}
-      className="relative flex h-full min-h-0 flex-col justify-between overflow-hidden rounded-3xl bg-white p-[clamp(0.75rem,1.2vh,1.25rem)] shadow-sm"
+      className="display-theme-surface relative flex h-full min-h-0 flex-col justify-between overflow-hidden rounded-3xl bg-[var(--disp-card)] p-[clamp(0.75rem,1.2vh,1.25rem)] shadow-sm"
     >
       <div className="mb-2 flex min-w-0 items-center gap-3">
-        <p className="min-w-0 flex-1 truncate font-heading text-[clamp(1rem,1.3vw,1.25rem)] font-extrabold tracking-tight text-slate-900">
+        <p className="min-w-0 flex-1 truncate font-heading text-[clamp(1rem,1.3vw,1.25rem)] font-extrabold tracking-tight text-[var(--disp-text)]">
           {flyer.title}
         </p>
-        <p className="shrink-0 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-700">
+        <p className="shrink-0 rounded-full border border-[var(--disp-pill-border)] bg-[var(--disp-pill-bg)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--disp-pill-text)]">
           {categoryLabel(flyer.category)}
         </p>
-        <p className="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold tabular-nums text-slate-600">
+        <p className="shrink-0 rounded-full bg-[var(--disp-pill-bg)] px-3 py-1 text-xs font-bold tabular-nums text-[var(--disp-text-secondary)]">
           {index + 1} / {count}
         </p>
       </div>
-      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl border border-slate-200/60 bg-slate-100/70 p-2">
+      <div className="display-theme-surface relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl border border-[var(--disp-flyer-frame-border)] bg-[var(--disp-flyer-frame-bg)] p-2">
         <img
           src={flyer.imageUrl}
           alt={flyer.title}
@@ -1281,7 +1327,7 @@ function FlyerStage({
           className="h-full max-h-full min-h-0 w-full rounded-xl object-contain transition-opacity duration-500"
           style={{ opacity }}
         />
-        {count > 1 ? (
+        {count > 1 && !hideControls ? (
           <>
             <FlyerEdgeControl
               label="Previous flyer"
@@ -1297,10 +1343,10 @@ function FlyerStage({
         ) : null}
       </div>
       <div className="mt-2 flex min-w-0 items-center gap-3">
-        <div className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-200">
+        <div className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-[var(--disp-progress-track)]">
           <div
             key={startedAt}
-            className="smartboard-progress h-full w-full bg-[#2E6575]"
+            className="smartboard-progress h-full w-full bg-[var(--disp-accent)]"
             style={{
               animationDuration: count > 1 ? `${SLIDE_MS}ms` : "0ms",
               transform: count > 1 ? undefined : "scaleX(1)",
@@ -1313,8 +1359,8 @@ function FlyerStage({
               key={dot}
               className={
                 dot === index
-                  ? "h-1.5 w-4 rounded-full bg-[#2E6575]"
-                  : "h-1.5 w-1.5 rounded-full bg-slate-200"
+                  ? "h-1.5 w-4 rounded-full bg-[var(--disp-accent)]"
+                  : "h-1.5 w-1.5 rounded-full bg-[var(--disp-progress-track)]"
               }
             />
           ))}
@@ -1356,7 +1402,7 @@ function FlyerEdgeControl({
     >
       <span
         aria-hidden="true"
-        className="flex h-14 w-14 items-center justify-center rounded-full bg-white/70 text-4xl font-light leading-none text-slate-700 shadow-sm"
+        className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--disp-edge-bg)] text-4xl font-light leading-none text-[var(--disp-edge-text)] shadow-sm"
       >
         {left ? "‹" : "›"}
       </span>
