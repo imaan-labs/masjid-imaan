@@ -76,7 +76,7 @@ export default function HilalCalendar() {
       </div>
 
       <div className="mt-8 grid items-stretch gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-        <article className="flex h-full flex-col justify-between rounded-3xl bg-brand-teal p-6 text-white shadow-sm">
+        <article className="flex h-full flex-col justify-between rounded-3xl border border-brand-gold bg-brand-teal p-6 text-white shadow-sm">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-200">
               Tonight
@@ -95,7 +95,7 @@ export default function HilalCalendar() {
             Computed for 33.2859° N, 96.5728° W.
           </p>
         </article>
-        <article className="flex h-full flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <article className="flex h-full flex-col justify-between rounded-3xl border border-brand-gold bg-white p-6 shadow-sm">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-700">
@@ -238,7 +238,7 @@ export default function HilalCalendar() {
       </div>
 
       {sighting ? (
-        <article className="mt-8 rounded-3xl border border-slate-200 bg-[#F3EAD7] p-6">
+        <article className="mt-8 rounded-3xl border border-brand-gold bg-[#F3EAD7] p-6">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-700">
             Hilāl sighting · 29th evening
           </p>
@@ -284,7 +284,7 @@ export default function HilalCalendar() {
             {monthSummaryItems.map((item) => (
               <li
                 key={item.key}
-                className="rounded-2xl border border-slate-200 bg-white p-4"
+                className="rounded-2xl border border-brand-gold bg-white p-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-semibold text-brand-teal">

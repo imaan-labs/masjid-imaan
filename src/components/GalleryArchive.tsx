@@ -93,11 +93,11 @@ export default function GalleryArchive() {
         </div>
 
         {status === "loading" ? (
-          <p className="mx-auto mt-10 max-w-xl rounded-3xl border border-slate-200 bg-white px-5 py-6 text-center text-slate-600">
+          <p className="mx-auto mt-10 max-w-xl rounded-3xl border border-brand-gold bg-white px-5 py-6 text-center text-slate-600">
             Loading gallery photos…
           </p>
         ) : visible.length === 0 ? (
-          <p className="mx-auto mt-10 max-w-xl rounded-3xl border border-dashed border-slate-300 bg-white px-5 py-6 text-center text-slate-600">
+          <p className="mx-auto mt-10 max-w-xl rounded-3xl border border-dashed border-brand-gold bg-white px-5 py-6 text-center text-slate-600">
             No photos in this category yet.
           </p>
         ) : (
@@ -109,7 +109,7 @@ export default function GalleryArchive() {
                   <button
                     type="button"
                     onClick={() => setActiveIndex(index)}
-                    className="flex h-full w-full flex-col rounded-3xl border border-slate-200/80 bg-white p-3 text-left shadow-sm transition hover:border-slate-300 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                    className="flex h-full w-full flex-col rounded-3xl border border-brand-gold bg-white p-3 text-left shadow-sm transition hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
                   >
                     <span className="flex items-center justify-center overflow-hidden rounded-2xl bg-slate-100">
                       <img

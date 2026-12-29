@@ -74,7 +74,7 @@ export default function ProgramsAndServices() {
         <ul className="mt-6 grid grid-cols-1 items-stretch gap-4">
           {programs.map((program) => (
             <li key={program.id} id={program.id} className="scroll-mt-24">
-              <article className="flex h-full flex-col rounded-3xl border border-slate-200/80 bg-white p-6 text-slate-900 shadow-sm transition-all duration-300 hover:border-slate-300 hover:shadow-xl">
+              <article className="flex h-full flex-col rounded-3xl border border-brand-gold bg-white p-6 text-slate-900 shadow-sm transition-all duration-300 hover:shadow-xl">
                 <p className="w-fit rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-bold text-slate-800">
                   {program.badge}
                 </p>
@@ -119,7 +119,7 @@ export default function ProgramsAndServices() {
         <ul className="mt-4 grid grid-cols-1 gap-4 pt-2">
           {utilities.map((item) => (
             <li key={item.title}>
-              <article className="flex h-full flex-col rounded-3xl border border-slate-200/80 bg-white p-6 text-slate-900 shadow-sm transition-all duration-300 hover:border-slate-300 hover:shadow-xl">
+              <article className="flex h-full flex-col rounded-3xl border border-brand-gold bg-white p-6 text-slate-900 shadow-sm transition-all duration-300 hover:shadow-xl">
                 <p className="w-fit rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-bold text-slate-800">
                   {item.badge}
                 </p>

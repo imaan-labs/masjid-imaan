@@ -4,7 +4,8 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Header from "@/components/ui/header";
 import Footer from "@/components/ui/footer";
-import { DonationRoot } from "@/src/components/DonationModal";
+import { DonorboxPopupRoot } from "@/src/components/DonorboxModal";
+import { ZeffyPopupRoot } from "@/src/components/ZeffyModal";
 import RamadanSeasonBanner from "@/src/components/RamadanSeasonBanner";
 
 export default function SiteFrame({ children }: { children: React.ReactNode }) {
@@ -58,13 +59,15 @@ export default function SiteFrame({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <DonationRoot>
-      <div className="flex min-h-screen w-full min-w-0 flex-col overflow-x-clip bg-gradient-to-b from-slate-100/80 via-white to-slate-50 pb-16 text-slate-900 md:pb-0">
-        <Header />
-        <RamadanSeasonBanner />
-        <div className="flex-1">{children}</div>
-        <Footer />
-      </div>
-    </DonationRoot>
+    <ZeffyPopupRoot>
+      <DonorboxPopupRoot>
+        <div className="flex min-h-screen w-full min-w-0 flex-col overflow-x-clip bg-gradient-to-b from-slate-100/80 via-white to-slate-50 pb-16 text-slate-900 md:pb-0">
+          <Header />
+          <RamadanSeasonBanner />
+          <div className="flex-1">{children}</div>
+          <Footer />
+        </div>
+      </DonorboxPopupRoot>
+    </ZeffyPopupRoot>
   );
 }

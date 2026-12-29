@@ -17,6 +17,7 @@ import {
 } from "adhan";
 import { MoonPhase } from "astronomy-engine";
 import { getActiveSalah, islamicMidnight } from "@/src/lib/activeSalah";
+import { normalizeUrl } from "@/src/lib/browser";
 import {
   displayThemeVars,
   getDisplayThemeMode,
@@ -708,8 +709,6 @@ export default function KioskDisplay() {
   const activeFlyer = flyers[index] ?? null;
 
   const kioskQrTiles = useMemo(() => {
-    const normalizeUrl = (url: string) =>
-      url.trim().replace(/\/+$/, "").toLowerCase();
     const tiles: { key: string; value: string; label: string }[] = [
       { key: "zeffy-ops", value: GENERAL_ZEFFY_URL, label: "Zeffy • Ops" },
     ];
@@ -923,7 +922,7 @@ export default function KioskDisplay() {
           <KioskCard
             label="Prayer and Jumu'ah schedule"
             tone="dark"
-            className="rounded-3xl bg-[var(--disp-anchor)] p-[clamp(0.65rem,1.1vh,1rem)] text-white shadow-lg"
+            className="rounded-3xl border border-brand-gold bg-[var(--disp-anchor)] p-[clamp(0.65rem,1.1vh,1rem)] text-white shadow-lg"
           >
             <div className="rounded-2xl border border-[var(--disp-anchor-border)] bg-[var(--disp-anchor-soft)] px-3.5 py-[clamp(0.4rem,0.8vh,0.7rem)]">
               <div className="flex min-w-0 items-baseline justify-between gap-3">
@@ -1079,7 +1078,7 @@ export default function KioskDisplay() {
         <div className="flex h-full min-h-0 flex-col gap-[clamp(0.45rem,0.9vh,0.75rem)]">
           <KioskCard
             label="Clock and date"
-            className="display-theme-surface shrink-0 rounded-3xl bg-[var(--disp-card)] px-5 py-[clamp(0.6rem,1.1vh,1rem)] shadow-sm"
+            className="display-theme-surface shrink-0 rounded-3xl border border-brand-gold bg-[var(--disp-card)] px-5 py-[clamp(0.6rem,1.1vh,1rem)] shadow-sm"
           >
             <div className="flex items-center justify-between gap-4">
               <div
@@ -1142,7 +1141,7 @@ export default function KioskDisplay() {
           <KioskCard
             label="Tonight's Hilāl"
             tone="dark"
-            className="flex shrink-0 items-center gap-4 rounded-3xl bg-[var(--disp-anchor)] px-4 py-[clamp(0.45rem,0.8vh,0.75rem)] text-white shadow-md"
+            className="flex shrink-0 items-center gap-4 rounded-3xl border border-brand-gold bg-[var(--disp-anchor)] px-4 py-[clamp(0.45rem,0.8vh,0.75rem)] text-white shadow-md"
           >
             <div className="flex shrink-0 flex-col items-center">
               <svg
@@ -1229,7 +1228,7 @@ export default function KioskDisplay() {
           aria-label="Admin exit"
           onPointerDown={() => setExitActivity((value) => value + 1)}
         >
-          <div className="w-full max-w-xs rounded-3xl border border-[var(--disp-card-border)] bg-[var(--disp-card)] p-5 shadow-lg">
+          <div className="w-full max-w-xs rounded-3xl border border-brand-gold bg-[var(--disp-card)] p-5 shadow-lg">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--disp-accent-text)]">
               Admin
             </p>
@@ -1293,7 +1292,7 @@ function FlyerStage({
     return (
       <KioskCard
         label="Community flyers"
-        className="display-theme-surface relative flex h-full min-h-0 flex-col justify-center overflow-hidden rounded-3xl bg-[var(--disp-card)] p-5 shadow-sm"
+        className="display-theme-surface relative flex h-full min-h-0 flex-col justify-center overflow-hidden rounded-3xl border border-brand-gold bg-[var(--disp-card)] p-5 shadow-sm"
       >
         <p className="text-center text-lg font-semibold text-[var(--disp-text-secondary)]">
           Loading community flyers…
@@ -1306,7 +1305,7 @@ function FlyerStage({
     return (
       <KioskCard
         label="Community flyers"
-        className="display-theme-surface relative flex h-full min-h-0 flex-col justify-between overflow-hidden rounded-3xl bg-[var(--disp-card)] p-5 shadow-sm"
+        className="display-theme-surface relative flex h-full min-h-0 flex-col justify-between overflow-hidden rounded-3xl border border-brand-gold bg-[var(--disp-card)] p-5 shadow-sm"
       >
         <div>
           <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--disp-accent-text)]">
@@ -1356,7 +1355,7 @@ function FlyerStage({
     <KioskCard
       label="Community flyers"
       onSwipe={onSwipe}
-      className="display-theme-surface relative flex h-full min-h-0 flex-col justify-between overflow-hidden rounded-3xl bg-[var(--disp-card)] p-[clamp(0.75rem,1.2vh,1.25rem)] shadow-sm"
+      className="display-theme-surface relative flex h-full min-h-0 flex-col justify-between overflow-hidden rounded-3xl border border-brand-gold bg-[var(--disp-card)] p-[clamp(0.75rem,1.2vh,1.25rem)] shadow-sm"
     >
       <div className="mb-2 flex min-w-0 items-center gap-3">
         <p className="min-w-0 flex-1 truncate font-heading text-[clamp(1rem,1.3vw,1.25rem)] font-extrabold tracking-tight text-[var(--disp-text)]">

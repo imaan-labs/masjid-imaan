@@ -5,10 +5,12 @@ import Link from "next/link";
 import Image from "next/image";
 import Logo from "@/public/images/logo.png";
 import { CalculationInfoButton } from "@/src/components/CalculationInfoModal";
+import { DonorboxButton } from "@/src/components/DonorboxModal";
+import { isZeffyUrl, ZeffyButton } from "@/src/components/ZeffyModal";
+import { normalizeUrl } from "@/src/lib/browser";
 import {
   ACTIVE_CAMPAIGNS_QUERY,
   AMAZON_AFFILIATE_URL,
-  DONORBOX_URL,
   GENERAL_ZEFFY_URL,
   getSanityClient,
   groupCampaignsByPlatform,
@@ -19,10 +21,6 @@ import {
 
 const WHATSAPP_FORM =
   "https://docs.google.com/forms/d/1aQT8UFFkeKrnGlhWZCJ5KrTdQM1OcqaGD5ijvXumkz8";
-
-function normalizeUrl(url: string) {
-  return url.trim().replace(/\/+$/, "").toLowerCase();
-}
 
 export default function Footer() {
   const [campaigns, setCampaigns] = useState<ActiveCampaign[]>([]);
@@ -185,35 +183,37 @@ export default function Footer() {
                     </Link>
                   </li>
                   <li className="mb-1">
-                    <a
-                      href={DONORBOX_URL}
-                      className="text-emerald-50 hover:text-white"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
+                    <DonorboxButton className="text-left text-emerald-50 hover:text-white">
                       Donorbox
-                    </a>
+                    </DonorboxButton>
                   </li>
                   <li className="mb-1">
-                    <a
+                    <ZeffyButton
                       href={GENERAL_ZEFFY_URL}
-                      className="text-emerald-50 hover:text-white"
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      className="text-left text-emerald-50 hover:text-white"
                     >
                       Zeffy · Operations
-                    </a>
+                    </ZeffyButton>
                   </li>
                   {campaignLinks.map((link) => (
                     <li key={link.id} className="mb-1">
-                      <a
-                        href={link.href}
-                        className="text-emerald-50 hover:text-white"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {link.label}
-                      </a>
+                      {isZeffyUrl(link.href) ? (
+                        <ZeffyButton
+                          href={link.href}
+                          className="text-left text-emerald-50 hover:text-white"
+                        >
+                          {link.label}
+                        </ZeffyButton>
+                      ) : (
+                        <a
+                          href={link.href}
+                          className="text-emerald-50 hover:text-white"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {link.label}
+                        </a>
+                      )}
                     </li>
                   ))}
                   <li className="mb-1">

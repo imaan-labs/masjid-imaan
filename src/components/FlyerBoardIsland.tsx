@@ -108,7 +108,7 @@ export default function FlyerBoardIsland({
       id={previewOnly ? "flyer-preview" : "flyer-board"}
       className={
         previewOnly
-          ? "flex h-auto min-h-0 w-full flex-col rounded-3xl border border-slate-200/80 bg-white p-6 text-slate-900 shadow-sm lg:h-full"
+          ? "flex h-auto min-h-0 w-full flex-col rounded-3xl border border-brand-gold bg-white p-6 text-slate-900 shadow-sm lg:h-full"
           : "scroll-mt-24 py-16 text-slate-900"
       }
     >
@@ -198,13 +198,13 @@ export default function FlyerBoardIsland({
 
         {status === "loading" ? (
           <p
-            className={`mx-auto max-w-xl rounded-2xl border px-5 py-6 text-center ${previewOnly ? "mt-4 border-slate-200 bg-slate-50 text-slate-600" : "mt-10 border-slate-200 bg-white text-slate-600"}`}
+            className={`mx-auto max-w-xl rounded-2xl border px-5 py-6 text-center ${previewOnly ? "mt-4 border-brand-gold bg-slate-50 text-slate-600" : "mt-10 border-brand-gold bg-white text-slate-600"}`}
           >
             Loading current flyers…
           </p>
         ) : visible.length === 0 ? (
           <p
-            className={`rounded-2xl border px-5 py-6 text-center ${previewOnly ? "mt-4 border-dashed border-slate-300 bg-slate-50 text-slate-600" : "mx-auto mt-10 max-w-xl border-dashed border-slate-300 bg-white text-slate-600"}`}
+            className={`rounded-2xl border px-5 py-6 text-center ${previewOnly ? "mt-4 border-dashed border-brand-gold bg-slate-50 text-slate-600" : "mx-auto mt-10 max-w-xl border-dashed border-brand-gold bg-white text-slate-600"}`}
           >
             No announcements posted right now.
           </p>
@@ -224,7 +224,7 @@ export default function FlyerBoardIsland({
                 <button
                   type="button"
                   onClick={() => setActiveId(flyer._id)}
-                  className={`flex w-full flex-col text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${previewOnly ? "rounded-2xl" : "h-full rounded-3xl border border-slate-200/80 bg-white shadow-sm hover:border-slate-300 hover:shadow-xl"}`}
+                  className={`flex w-full flex-col text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${previewOnly ? "rounded-2xl" : "h-full rounded-3xl border border-brand-gold bg-white shadow-sm hover:shadow-xl"}`}
                 >
                   {previewOnly ? (
                     <span className="mb-2 flex min-w-0 items-center gap-3">

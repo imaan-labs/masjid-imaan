@@ -6,8 +6,8 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import Logo from "@/public/images/logo.png";
 import MobileMenu from "./mobile-menu";
-import { useDonation } from "@/src/components/DonationModal";
 import TopBar from "@/src/components/TopBar";
+import { scrollToHomeSection } from "@/src/lib/browser";
 
 const moreLinks = [
   { href: "/prayer-times", label: "Prayer" },
@@ -29,7 +29,6 @@ export default function Header() {
   const moreRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
   const pathname = usePathname();
-  const { openGive } = useDonation();
 
   useEffect(() => {
     setMoreOpen(false);
@@ -163,13 +162,15 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => openGive()}
+            <Link
+              href="/#donate"
+              onClick={(event) =>
+                scrollToHomeSection(event, "donate", pathname)
+              }
               className="hidden rounded-xl bg-slate-900 px-5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-slate-800 md:inline-flex"
             >
               Ways to Give
-            </button>
+            </Link>
             <MobileMenu />
           </div>
         </div>

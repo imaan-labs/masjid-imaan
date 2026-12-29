@@ -36,7 +36,7 @@ export default function CalendarEventsCard() {
   return (
     <section
       aria-label="Upcoming Islamic Calendar Events"
-      className="rounded-3xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm"
+      className="rounded-3xl border border-brand-gold bg-white p-5 text-slate-900 shadow-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>

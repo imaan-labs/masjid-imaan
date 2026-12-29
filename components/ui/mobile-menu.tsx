@@ -3,7 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useDonation } from "@/src/components/DonationModal";
+import { scrollToHomeSection } from "@/src/lib/browser";
 
 const primaryLinks = [
   { href: "/", label: "Home" },
@@ -25,7 +25,6 @@ export default function MobileMenu() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const titleId = useId();
-  const { openGive } = useDonation();
 
   useEffect(() => {
     setOpen(false);
@@ -139,16 +138,16 @@ export default function MobileMenu() {
               </li>
             ))}
           </ul>
-          <button
-            type="button"
+          <Link
+            href="/#donate"
             className="mt-6 rounded-xl bg-brand-teal px-4 py-3 text-center text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-brand-dark"
-            onClick={() => {
+            onClick={(event) => {
               setOpen(false);
-              openGive();
+              scrollToHomeSection(event, "donate", pathname);
             }}
           >
             Ways to Give
-          </button>
+          </Link>
         </nav>
       </div>
     </div>

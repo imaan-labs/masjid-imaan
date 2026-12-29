@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { copyText } from "@/src/lib/browser";
 
 const CONTACT_EMAIL = "info@imaanmasjid.org";
 const MAPS_URL = "https://maps.app.goo.gl/8Jn9t21YQ51UicqH8";
@@ -8,7 +9,7 @@ const WHATSAPP_FORM =
   "https://docs.google.com/forms/d/1aQT8UFFkeKrnGlhWZCJ5KrTdQM1OcqaGD5ijvXumkz8";
 
 const cardClass =
-  "flex flex-col rounded-3xl border border-slate-200/80 bg-white p-8 text-slate-900 shadow-sm transition-all duration-300 hover:border-slate-300 hover:shadow-xl";
+  "flex flex-col rounded-3xl border border-brand-gold bg-white p-8 text-slate-900 shadow-sm transition-all duration-300 hover:shadow-xl";
 const badgeClass =
   "w-fit rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-bold text-slate-800";
 const buttonClass =
@@ -18,22 +19,7 @@ export default function ContactCard() {
   const [copied, setCopied] = useState(false);
 
   async function copyEmail() {
-    let copiedOk = false;
-    try {
-      await navigator.clipboard.writeText(CONTACT_EMAIL);
-      copiedOk = true;
-    } catch {
-      const field = document.createElement("textarea");
-      field.value = CONTACT_EMAIL;
-      field.setAttribute("readonly", "");
-      field.style.position = "fixed";
-      field.style.left = "-9999px";
-      document.body.appendChild(field);
-      field.select();
-      copiedOk = document.execCommand("copy");
-      field.remove();
-    }
-    if (!copiedOk) return;
+    if (!(await copyText(CONTACT_EMAIL))) return;
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2000);
   }

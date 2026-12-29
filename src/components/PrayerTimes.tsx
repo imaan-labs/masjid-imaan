@@ -238,7 +238,7 @@ export default function PrayerTimes({
     return (
       <section
         id="prayer-times"
-        className="mx-4 my-4 max-w-5xl rounded-3xl bg-brand-dark px-4 py-6 text-white shadow-xl sm:mx-auto sm:p-10"
+        className="mx-4 my-4 max-w-5xl rounded-3xl border border-brand-gold bg-brand-dark px-4 py-6 text-white shadow-xl sm:mx-auto sm:p-10"
       >
         <p className="text-sm text-slate-300">
           Loading today&apos;s prayer times…
@@ -322,8 +322,8 @@ export default function PrayerTimes({
       id="prayer-times"
       className={
         compact
-          ? "scroll-mt-24 rounded-3xl border border-slate-800 bg-slate-950/95 p-6 text-white shadow-2xl backdrop-blur-xl"
-          : "mx-4 my-2 max-w-5xl scroll-mt-24 rounded-3xl border border-slate-800 bg-slate-950/95 p-3 text-white shadow-2xl backdrop-blur-xl sm:mx-auto sm:my-8 sm:p-10"
+          ? "scroll-mt-24 rounded-3xl border border-brand-gold bg-slate-950/95 p-6 text-white shadow-2xl backdrop-blur-xl"
+          : "mx-4 my-2 max-w-5xl scroll-mt-24 rounded-3xl border border-brand-gold bg-slate-950/95 p-3 text-white shadow-2xl backdrop-blur-xl sm:mx-auto sm:my-8 sm:p-10"
       }
     >
       <div className="mx-auto max-w-5xl">
