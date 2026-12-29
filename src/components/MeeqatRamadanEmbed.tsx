@@ -16,7 +16,8 @@ export default function MeeqatRamadanEmbed() {
       if (event.source !== iframeRef.current?.contentWindow) return;
       const data = event.data as { type?: string; height?: unknown } | null;
       if (data?.type !== "meeqat:ramadan-calendar:resize") return;
-      if (typeof data.height !== "number" || !Number.isFinite(data.height)) return;
+      if (typeof data.height !== "number" || !Number.isFinite(data.height))
+        return;
       if (data.height < 720 || data.height > 4000) return;
       const iframe = iframeRef.current;
       if (!iframe) return;
@@ -30,7 +31,7 @@ export default function MeeqatRamadanEmbed() {
   const src = `${MEEQAT_ORIGIN}/ramadancalendar?embed=1&theme=light&lat=${MELISSA.lat}&lng=${MELISSA.lng}&tz=${encodeURIComponent(MELISSA.timeZone)}&city=${encodeURIComponent(MELISSA.city)}&method=KARACHI&imsak=5&iftar=2&offset=0&year=${targetYear}`;
 
   return (
-    <div className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-6">
+    <div className="rounded-3xl border border-brand-gold bg-white p-4 shadow-sm sm:p-6">
       <iframe
         ref={iframeRef}
         title="Meeqat Ramadan Calendar"

@@ -10,7 +10,7 @@ import {
 } from "@/src/lib/excuseLetters";
 
 const inputClass =
-  "mt-1 w-full rounded-xl border border-[#E6D3B0] bg-white px-3 py-2 text-[#3F3428] outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/30";
+  "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/25";
 
 export default function ExcuseLetters() {
   const [audience, setAudience] = useState<Audience>("student");
@@ -38,7 +38,7 @@ export default function ExcuseLetters() {
   const institutionLabel = audience === "student" ? "School" : "Employer";
 
   return (
-    <div className="excuse-page bg-[#F3EAD7] px-4 py-12 text-slate-900 sm:px-6 lg:px-8">
+    <div className="excuse-page px-4 py-12 text-slate-900 sm:px-6 lg:px-8">
       <style>{`
         @media print {
           @page { margin: 0.7in; }
@@ -61,19 +61,19 @@ export default function ExcuseLetters() {
 
       <div className="mx-auto grid max-w-7xl items-start gap-8 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <form
-          className="no-print rounded-2xl border border-[#E6D3B0] bg-[#FFF8EC] p-5 shadow-sm"
+          className="no-print rounded-3xl border border-brand-gold bg-white p-6 shadow-sm"
           onSubmit={(event) => {
             event.preventDefault();
             window.print();
           }}
         >
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#A7843F]">
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-teal">
             Imaan Masjid
           </p>
-          <h1 className="mt-2 text-3xl font-semibold text-[#047857]">
+          <h1 className="mt-2 text-3xl font-semibold text-slate-900">
             Excuse Letters
           </h1>
-          <p className="mt-2 text-sm leading-6 text-[#5C5146]">
+          <p className="mt-2 text-sm leading-6 text-slate-600">
             Choose a school or workplace letter, then enter the name,
             institution, and date(s). The letter updates as you type.
           </p>
@@ -100,10 +100,10 @@ export default function ExcuseLetters() {
                     setAudience(value);
                     setLetterId(next[0].id);
                   }}
-                  className={`rounded-full px-3 py-2 text-xs font-semibold transition ${
+                  className={`rounded-xl px-3 py-2 text-xs font-semibold transition ${
                     selectedAudience
-                      ? "bg-emerald-800 text-white"
-                      : "border border-[#E6D3B0] bg-white text-[#3F3428] hover:border-emerald-800"
+                      ? "bg-brand-dark text-white"
+                      : "border border-brand-gold/70 bg-white text-slate-700 hover:border-brand-dark hover:text-brand-dark"
                   }`}
                 >
                   {label}
@@ -113,7 +113,7 @@ export default function ExcuseLetters() {
           </div>
 
           <label
-            className="mt-5 block text-sm font-semibold"
+            className="mt-5 block text-sm font-semibold text-slate-900"
             htmlFor="letter-type"
           >
             Letter
@@ -130,12 +130,12 @@ export default function ExcuseLetters() {
               ))}
             </select>
           </label>
-          <p className="mt-2 text-xs leading-5 text-[#5C5146]">
+          <p className="mt-2 text-xs leading-5 text-slate-600">
             {selected.summary}
           </p>
 
           <label
-            className="mt-4 block text-sm font-semibold"
+            className="mt-4 block text-sm font-semibold text-slate-900"
             htmlFor="person-name"
           >
             Full Name
@@ -150,7 +150,7 @@ export default function ExcuseLetters() {
           </label>
 
           <label
-            className="mt-4 block text-sm font-semibold"
+            className="mt-4 block text-sm font-semibold text-slate-900"
             htmlFor="institution"
           >
             {institutionLabel}
@@ -165,7 +165,10 @@ export default function ExcuseLetters() {
             />
           </label>
 
-          <label className="mt-4 block text-sm font-semibold" htmlFor="dates">
+          <label
+            className="mt-4 block text-sm font-semibold text-slate-900"
+            htmlFor="dates"
+          >
             Date(s)
             <input
               id="dates"
@@ -178,31 +181,31 @@ export default function ExcuseLetters() {
 
           <button
             type="submit"
-            className="mt-5 w-full rounded-full bg-emerald-800 px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-emerald-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A15B]"
+            className="mt-5 w-full rounded-xl bg-brand-dark px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#24282d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
           >
             Print / Save as PDF
           </button>
-          <p className="mt-2 text-xs leading-5 text-[#5C5146]">
+          <p className="mt-2 text-xs leading-5 text-slate-600">
             In the print dialog, choose Save as PDF to download the letter.
           </p>
         </form>
 
-        <article className="letter-sheet rounded-sm border border-[#E6D3B0] bg-white px-6 py-8 text-[#1C1917] shadow-md sm:px-10 sm:py-10">
-          <header className="flex items-center gap-4 border-b-2 border-[#047857] pb-4">
+        <article className="letter-sheet rounded-2xl border border-brand-gold bg-white px-6 py-8 text-slate-900 shadow-md sm:px-10 sm:py-10">
+          <header className="flex items-center gap-4 border-b-2 border-brand-teal pb-4">
             <img
               src="/images/logo.png"
               alt="Imaan Masjid"
               className="h-20 w-20 object-contain"
             />
             <div>
-              <p className="text-lg font-semibold tracking-[0.14em] text-[#047857]">
+              <p className="text-lg font-semibold tracking-[0.14em] text-brand-teal">
                 IMAAN MASJID
               </p>
-              <p className="text-sm text-[#3F3428]">Melissa, Texas</p>
-              <p className="text-sm text-[#5C5146]">
+              <p className="text-sm text-slate-700">Melissa, Texas</p>
+              <p className="text-sm text-slate-600">
                 1010 Milrany Ln, Melissa, TX 75454
               </p>
-              <p className="text-sm text-[#5C5146]">info@imaanmasjid.org</p>
+              <p className="text-sm text-slate-600">info@imaanmasjid.org</p>
             </div>
           </header>
 

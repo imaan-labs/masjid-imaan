@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { copyText } from "@/src/lib/browser";
 
 const CONTACT_EMAIL = "info@imaanmasjid.org";
 const MAPS_URL = "https://maps.app.goo.gl/8Jn9t21YQ51UicqH8";
@@ -8,32 +9,17 @@ const WHATSAPP_FORM =
   "https://docs.google.com/forms/d/1aQT8UFFkeKrnGlhWZCJ5KrTdQM1OcqaGD5ijvXumkz8";
 
 const cardClass =
-  "flex flex-col rounded-3xl border border-slate-200/80 bg-white p-8 text-slate-900 shadow-sm transition-all duration-300 hover:border-slate-300 hover:shadow-xl";
+  "flex flex-col rounded-3xl border border-brand-gold bg-white p-8 text-slate-900 shadow-sm transition-all duration-300 hover:shadow-xl";
 const badgeClass =
   "w-fit rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-bold text-slate-800";
 const buttonClass =
-  "inline-flex w-fit items-center rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800";
+  "inline-flex w-fit items-center rounded-xl bg-brand-dark px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#24282d]";
 
 export default function ContactCard() {
   const [copied, setCopied] = useState(false);
 
   async function copyEmail() {
-    let copiedOk = false;
-    try {
-      await navigator.clipboard.writeText(CONTACT_EMAIL);
-      copiedOk = true;
-    } catch {
-      const field = document.createElement("textarea");
-      field.value = CONTACT_EMAIL;
-      field.setAttribute("readonly", "");
-      field.style.position = "fixed";
-      field.style.left = "-9999px";
-      document.body.appendChild(field);
-      field.select();
-      copiedOk = document.execCommand("copy");
-      field.remove();
-    }
-    if (!copiedOk) return;
+    if (!(await copyText(CONTACT_EMAIL))) return;
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2000);
   }
@@ -72,7 +58,7 @@ export default function ContactCard() {
               <button
                 type="button"
                 onClick={copyEmail}
-                className="rounded-xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-800 transition-all hover:bg-slate-900 hover:text-white"
+                className="rounded-xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-800 transition-all hover:bg-brand-dark hover:text-white"
                 aria-label={`Copy ${CONTACT_EMAIL}`}
               >
                 {copied ? "Copied!" : "Copy"}

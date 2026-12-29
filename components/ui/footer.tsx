@@ -5,10 +5,12 @@ import Link from "next/link";
 import Image from "next/image";
 import Logo from "@/public/images/logo.png";
 import { CalculationInfoButton } from "@/src/components/CalculationInfoModal";
+import { DonorboxButton } from "@/src/components/DonorboxModal";
+import { isZeffyUrl, ZeffyButton } from "@/src/components/ZeffyModal";
+import { normalizeUrl } from "@/src/lib/browser";
 import {
   ACTIVE_CAMPAIGNS_QUERY,
   AMAZON_AFFILIATE_URL,
-  DONORBOX_URL,
   GENERAL_ZEFFY_URL,
   getSanityClient,
   groupCampaignsByPlatform,
@@ -19,10 +21,6 @@ import {
 
 const WHATSAPP_FORM =
   "https://docs.google.com/forms/d/1aQT8UFFkeKrnGlhWZCJ5KrTdQM1OcqaGD5ijvXumkz8";
-
-function normalizeUrl(url: string) {
-  return url.trim().replace(/\/+$/, "").toLowerCase();
-}
 
 export default function Footer() {
   const [campaigns, setCampaigns] = useState<ActiveCampaign[]>([]);
@@ -99,19 +97,19 @@ export default function Footer() {
                     <span className="block text-lg font-semibold text-white">
                       Imaan Masjid
                     </span>
-                    <span className="block text-xs text-emerald-200">
+                    <span className="block text-xs text-brand-gold">
                       Melissa, TX
                     </span>
                   </span>
                 </Link>
               </div>
-              <div className="text-emerald-100/80">
+              <div className="text-slate-300">
                 No matter who you are, you are a guest of Allah when you come to
                 Imaan Masjid in Melissa. Please don't hesitate to join us today!
               </div>
               <a
                 href="mailto:info@imaanmasjid.org"
-                className="mt-3 inline-block text-sm font-semibold text-emerald-50 hover:text-white"
+                className="mt-3 inline-block text-sm font-semibold text-slate-200 hover:text-brand-gold"
               >
                 info@imaanmasjid.org
               </a>
@@ -120,12 +118,12 @@ export default function Footer() {
             {/* Resources, Donate, Company */}
             <div className="md:col-span-8 lg:col-span-7 grid sm:grid-cols-3 gap-8">
               <div className="text-sm">
-                <h6 className="text-emerald-200 font-medium mb-1">Resources</h6>
+                <h6 className="mb-1 font-medium text-brand-gold">Resources</h6>
                 <ul>
                   <li className="mb-1">
                     <Link
                       href="/prayer-times"
-                      className="text-emerald-50 hover:text-white"
+                      className="text-slate-200 hover:text-brand-gold"
                     >
                       Daily Prayer & Jumu&apos;ah
                     </Link>
@@ -133,7 +131,7 @@ export default function Footer() {
                   <li className="mb-1">
                     <Link
                       href="/bulletin"
-                      className="text-emerald-50 hover:text-white"
+                      className="text-slate-200 hover:text-brand-gold"
                     >
                       Community Bulletin
                     </Link>
@@ -141,7 +139,7 @@ export default function Footer() {
                   <li className="mb-1">
                     <Link
                       href="/calendar"
-                      className="text-emerald-50 hover:text-white"
+                      className="text-slate-200 hover:text-brand-gold"
                     >
                       Hilāl Calendar
                     </Link>
@@ -149,7 +147,7 @@ export default function Footer() {
                   <li className="mb-1">
                     <Link
                       href="/ramadan"
-                      className="text-emerald-50 hover:text-white"
+                      className="text-slate-200 hover:text-brand-gold"
                     >
                       Ramadan Timetable
                     </Link>
@@ -157,7 +155,7 @@ export default function Footer() {
                   <li className="mb-1">
                     <Link
                       href="/excuse-letters"
-                      className="text-emerald-50 hover:text-white"
+                      className="text-slate-200 hover:text-brand-gold"
                     >
                       Excuse Letters
                     </Link>
@@ -165,7 +163,7 @@ export default function Footer() {
                   <li className="mb-1">
                     <Link
                       href="/gallery"
-                      className="text-emerald-50 hover:text-white"
+                      className="text-slate-200 hover:text-brand-gold"
                     >
                       Photo Gallery
                     </Link>
@@ -174,52 +172,54 @@ export default function Footer() {
               </div>
 
               <div className="text-sm">
-                <h6 className="text-emerald-200 font-medium mb-1">Donate</h6>
+                <h6 className="mb-1 font-medium text-brand-gold">Donate</h6>
                 <ul>
                   <li className="mb-1">
                     <Link
                       href="/#donate"
-                      className="text-emerald-50 hover:text-white"
+                      className="text-slate-200 hover:text-brand-gold"
                     >
                       Donate
                     </Link>
                   </li>
                   <li className="mb-1">
-                    <a
-                      href={DONORBOX_URL}
-                      className="text-emerald-50 hover:text-white"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
+                    <DonorboxButton className="text-left text-slate-200 hover:text-brand-gold">
                       Donorbox
-                    </a>
+                    </DonorboxButton>
                   </li>
                   <li className="mb-1">
-                    <a
+                    <ZeffyButton
                       href={GENERAL_ZEFFY_URL}
-                      className="text-emerald-50 hover:text-white"
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      className="text-left text-slate-200 hover:text-brand-gold"
                     >
                       Zeffy · Operations
-                    </a>
+                    </ZeffyButton>
                   </li>
                   {campaignLinks.map((link) => (
                     <li key={link.id} className="mb-1">
-                      <a
-                        href={link.href}
-                        className="text-emerald-50 hover:text-white"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {link.label}
-                      </a>
+                      {isZeffyUrl(link.href) ? (
+                        <ZeffyButton
+                          href={link.href}
+                          className="text-left text-slate-200 hover:text-brand-gold"
+                        >
+                          {link.label}
+                        </ZeffyButton>
+                      ) : (
+                        <a
+                          href={link.href}
+                          className="text-slate-200 hover:text-brand-gold"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {link.label}
+                        </a>
+                      )}
                     </li>
                   ))}
                   <li className="mb-1">
                     <a
                       href={AMAZON_AFFILIATE_URL}
-                      className="text-emerald-50 hover:text-white"
+                      className="text-slate-200 hover:text-brand-gold"
                       target="_blank"
                       rel="noopener noreferrer"
                     >
@@ -230,12 +230,12 @@ export default function Footer() {
               </div>
 
               <div className="text-sm">
-                <h6 className="text-emerald-200 font-medium mb-1">Company</h6>
+                <h6 className="mb-1 font-medium text-brand-gold">Company</h6>
                 <ul>
                   <li className="mb-1">
                     <a
                       href="https://www.al-imaan.org"
-                      className="text-emerald-50 hover:text-white"
+                      className="text-slate-200 hover:text-brand-gold"
                       target="_blank"
                       rel="noopener noreferrer"
                     >
@@ -245,7 +245,7 @@ export default function Footer() {
                   <li className="mb-1">
                     <Link
                       href="/privacy"
-                      className="text-emerald-50 hover:text-white"
+                      className="text-slate-200 hover:text-brand-gold"
                     >
                       Privacy Policy
                     </Link>
@@ -253,7 +253,7 @@ export default function Footer() {
                   <li className="mb-1">
                     <Link
                       href="/terms"
-                      className="text-emerald-50 hover:text-white"
+                      className="text-slate-200 hover:text-brand-gold"
                     >
                       Terms
                     </Link>
@@ -261,7 +261,7 @@ export default function Footer() {
                   <li className="mb-1">
                     <a
                       href="https://maps.app.goo.gl/8Jn9t21YQ51UicqH8"
-                      className="text-emerald-50 hover:text-white"
+                      className="text-slate-200 hover:text-brand-gold"
                       target="_blank"
                       rel="noopener noreferrer"
                     >
@@ -280,7 +280,7 @@ export default function Footer() {
               <li>
                 <a
                   href={WHATSAPP_FORM}
-                  className="flex justify-center items-center text-purple-600 bg-gray-800 hover:text-gray-100 hover:bg-purple-600 rounded-full transition duration-150 ease-in-out"
+                  className="flex items-center justify-center rounded-full bg-white/10 text-brand-gold transition duration-150 ease-in-out hover:bg-brand-gold hover:text-brand-dark"
                   aria-label="Request WhatsApp invite"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -297,7 +297,7 @@ export default function Footer() {
               <li className="ml-4">
                 <a
                   href="https://www.instagram.com/imaan_masjid"
-                  className="flex justify-center items-center text-purple-600 bg-gray-800 hover:text-gray-100 hover:bg-purple-600 rounded-full transition duration-150 ease-in-out"
+                  className="flex items-center justify-center rounded-full bg-white/10 text-brand-gold transition duration-150 ease-in-out hover:bg-brand-gold hover:text-brand-dark"
                   aria-label="Instagram"
                   target="_blank"
                 >
@@ -315,7 +315,7 @@ export default function Footer() {
               <li className="ml-4">
                 <a
                   href="https://www.facebook.com/imaanmasjidmelissa"
-                  className="flex justify-center items-center text-purple-600 bg-gray-800 hover:text-gray-100 hover:bg-purple-600 rounded-full transition duration-150 ease-in-out"
+                  className="flex items-center justify-center rounded-full bg-white/10 text-brand-gold transition duration-150 ease-in-out hover:bg-brand-gold hover:text-brand-dark"
                   aria-label="Facebook"
                   target="_blank"
                 >
@@ -331,7 +331,7 @@ export default function Footer() {
               <li className="ml-4">
                 <a
                   href="https://twitter.com/IMAAN_masjid"
-                  className="flex justify-center items-center text-purple-600 bg-gray-800 hover:text-gray-100 hover:bg-purple-600 rounded-full transition duration-150 ease-in-out"
+                  className="flex items-center justify-center rounded-full bg-white/10 text-brand-gold transition duration-150 ease-in-out hover:bg-brand-gold hover:text-brand-dark"
                   aria-label="Twitter"
                   target="_blank"
                 >
@@ -347,7 +347,7 @@ export default function Footer() {
             </ul>
 
             {/* Copyrights note */}
-            <div className="text-emerald-100/70 text-sm mr-4">
+            <div className="mr-4 text-sm text-slate-400">
               <CalculationInfoButton />
               <p className="mt-3">
                 &copy; IMAAN™ - All rights reserved. IMAAN is a tax-exempt

@@ -74,7 +74,7 @@ export default function ProgramsAndServices() {
         <ul className="mt-6 grid grid-cols-1 items-stretch gap-4">
           {programs.map((program) => (
             <li key={program.id} id={program.id} className="scroll-mt-24">
-              <article className="flex h-full flex-col rounded-3xl border border-slate-200/80 bg-white p-6 text-slate-900 shadow-sm transition-all duration-300 hover:border-slate-300 hover:shadow-xl">
+              <article className="flex h-full flex-col rounded-3xl border border-brand-gold bg-white p-6 text-slate-900 shadow-sm transition-all duration-300 hover:shadow-xl">
                 <p className="w-fit rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-bold text-slate-800">
                   {program.badge}
                 </p>
@@ -106,7 +106,7 @@ export default function ProgramsAndServices() {
                 {program.action ? (
                   <Link
                     href={program.action.href}
-                    className="mt-5 inline-flex w-fit rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800"
+                    className="mt-5 inline-flex w-fit rounded-xl bg-brand-dark px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#24282d]"
                   >
                     {program.action.label}
                   </Link>
@@ -119,7 +119,7 @@ export default function ProgramsAndServices() {
         <ul className="mt-4 grid grid-cols-1 gap-4 pt-2">
           {utilities.map((item) => (
             <li key={item.title}>
-              <article className="flex h-full flex-col rounded-3xl border border-slate-200/80 bg-white p-6 text-slate-900 shadow-sm transition-all duration-300 hover:border-slate-300 hover:shadow-xl">
+              <article className="flex h-full flex-col rounded-3xl border border-brand-gold bg-white p-6 text-slate-900 shadow-sm transition-all duration-300 hover:shadow-xl">
                 <p className="w-fit rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-bold text-slate-800">
                   {item.badge}
                 </p>
@@ -134,14 +134,14 @@ export default function ProgramsAndServices() {
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-4 inline-flex w-fit rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800"
+                    className="mt-4 inline-flex w-fit rounded-xl bg-brand-dark px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#24282d]"
                   >
                     {item.action}
                   </a>
                 ) : (
                   <Link
                     href={item.href}
-                    className="mt-4 inline-flex w-fit rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800"
+                    className="mt-4 inline-flex w-fit rounded-xl bg-brand-dark px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#24282d]"
                   >
                     {item.action}
                   </Link>

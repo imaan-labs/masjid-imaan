@@ -136,7 +136,7 @@ export default function GalleryCarousel() {
 
         <Link
           href="/gallery"
-          className="mt-6 inline-flex rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
+          className="mt-6 inline-flex rounded-xl bg-brand-dark px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#24282d]"
         >
           View All Photos & Full Gallery →
         </Link>

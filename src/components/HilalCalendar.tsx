@@ -69,16 +69,16 @@ export default function HilalCalendar() {
         </p>
         <Link
           href="/ramadan"
-          className="mt-6 inline-flex rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
+          className="mt-6 inline-flex rounded-xl bg-brand-dark px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#24282d]"
         >
           View Full Ramadan Suhoor & Iftar Timetable →
         </Link>
       </div>
 
       <div className="mt-8 grid items-stretch gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-        <article className="flex h-full flex-col justify-between rounded-3xl bg-brand-teal p-6 text-white shadow-sm">
+        <article className="flex h-full flex-col justify-between rounded-3xl border border-brand-gold bg-brand-dark p-6 text-white shadow-sm">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-200">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-gold">
               Tonight
             </p>
             <h2 className="mt-2 text-2xl font-semibold">
@@ -86,19 +86,19 @@ export default function HilalCalendar() {
               age {moon.ageDays}d
             </h2>
             {currentExpectation ? (
-              <p className="mt-2 text-sm font-medium text-amber-100">
+              <p className="mt-2 text-sm font-medium text-brand-gold/90">
                 {currentExpectation}
               </p>
             ) : null}
           </div>
-          <p className="mt-4 text-sm leading-6 text-emerald-50">
+          <p className="mt-4 text-sm leading-6 text-slate-300">
             Computed for 33.2859° N, 96.5728° W.
           </p>
         </article>
-        <article className="flex h-full flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <article className="flex h-full flex-col justify-between rounded-3xl border border-brand-gold bg-white p-6 shadow-sm">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-700">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-teal">
                 {upcoming ? upcoming.when : "Upcoming"}
               </p>
               {upcoming ? (
@@ -138,7 +138,7 @@ export default function HilalCalendar() {
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
-          className="rounded-full border border-brand-teal px-4 py-2 text-sm font-semibold text-emerald-900 transition-all duration-200 hover:bg-brand-dark hover:text-white"
+          className="rounded-full border border-brand-teal px-4 py-2 text-sm font-semibold text-brand-teal transition-all duration-200 hover:border-brand-dark hover:bg-brand-dark hover:text-white"
           onClick={() => setCursor(shiftMonth(cursor.year, cursor.month, -1))}
         >
           ‹ Previous
@@ -158,7 +158,7 @@ export default function HilalCalendar() {
         </div>
         <button
           type="button"
-          className="rounded-full border border-brand-teal px-4 py-2 text-sm font-semibold text-emerald-900 transition-all duration-200 hover:bg-brand-dark hover:text-white"
+          className="rounded-full border border-brand-teal px-4 py-2 text-sm font-semibold text-brand-teal transition-all duration-200 hover:border-brand-dark hover:bg-brand-dark hover:text-white"
           onClick={() => setCursor(shiftMonth(cursor.year, cursor.month, 1))}
         >
           Next ›
@@ -179,7 +179,7 @@ export default function HilalCalendar() {
           Major Islamic date or Fard fast (Ramadan, Ashura, Arafah, Eid)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
+          <span className="rounded-full bg-brand-dark px-2 py-0.5 text-[10px] font-semibold text-amber-200">
             No fast
           </span>
           Fasting prohibited (Haram) — Eid days &amp; 11–13 Dhul-Hijjah
@@ -238,8 +238,8 @@ export default function HilalCalendar() {
       </div>
 
       {sighting ? (
-        <article className="mt-8 rounded-3xl border border-slate-200 bg-[#F3EAD7] p-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-700">
+        <article className="mt-8 rounded-3xl border border-brand-gold bg-white p-6 shadow-sm">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-teal">
             Hilāl sighting · 29th evening
           </p>
           <h2 className="mt-2 text-2xl font-semibold text-slate-900">
@@ -284,7 +284,7 @@ export default function HilalCalendar() {
             {monthSummaryItems.map((item) => (
               <li
                 key={item.key}
-                className="rounded-2xl border border-slate-200 bg-white p-4"
+                className="rounded-2xl border border-brand-gold bg-white p-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-semibold text-brand-teal">
@@ -377,6 +377,6 @@ function summarizeObservances(
 
 function badgeClass(kind: "white-day" | "prohibited" | "sacred") {
   if (kind === "white-day") return "bg-amber-100 text-amber-900";
-  if (kind === "prohibited") return "bg-slate-900 text-amber-200";
+  if (kind === "prohibited") return "bg-brand-dark text-amber-200";
   return "bg-brand-teal text-white";
 }

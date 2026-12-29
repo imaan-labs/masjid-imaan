@@ -1,13 +1,18 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useDonation } from "@/src/components/DonationModal";
+import CampaignProgressCard from "@/src/components/CampaignProgressCard";
+import { DonorboxButton } from "@/src/components/DonorboxModal";
+import { ZeffyButton } from "@/src/components/ZeffyModal";
+import { copyText, normalizeUrl } from "@/src/lib/browser";
 import {
   ACTIVE_CAMPAIGNS_QUERY,
+  AMAZON_AFFILIATE_URL,
   GENERAL_ZEFFY_URL,
   getSanityClient,
   groupCampaignsByPlatform,
   resolveActiveCampaigns,
+  toCampaignProgress,
   type ActiveCampaign,
   type CampaignDocument,
 } from "@/src/lib/sanity";
@@ -18,35 +23,43 @@ const zelleAccounts = [
 ];
 
 const cardClass =
-  "flex flex-col rounded-3xl border border-slate-200/80 bg-white p-8 text-slate-900 shadow-sm transition-all duration-300 hover:border-slate-300 hover:shadow-xl";
+  "flex flex-col rounded-3xl border border-brand-gold bg-white p-8 text-slate-900 shadow-sm transition-all duration-300 hover:shadow-xl";
 const buttonClass =
-  "mt-6 inline-flex w-fit rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800";
+  "mt-6 inline-flex w-fit rounded-xl bg-brand-dark px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#24282d]";
 const badgeClass =
   "w-fit rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-bold text-slate-800";
-
-function normalizeUrl(url: string) {
-  return url.trim().replace(/\/+$/, "").toLowerCase();
-}
 
 export default function Features() {
   const [copied, setCopied] = useState<string | null>(null);
   const [campaigns, setCampaigns] = useState<ActiveCampaign[]>([]);
-  const { openGive } = useDonation();
+  const [campaignsLoaded, setCampaignsLoaded] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     getSanityClient()
       .fetch<CampaignDocument[] | null>(ACTIVE_CAMPAIGNS_QUERY)
       .then((documents) => {
-        if (!cancelled) setCampaigns(resolveActiveCampaigns(documents));
+        if (!cancelled) {
+          setCampaigns(resolveActiveCampaigns(documents));
+          setCampaignsLoaded(true);
+        }
       })
       .catch(() => {
-        if (!cancelled) setCampaigns([]);
+        if (!cancelled) {
+          setCampaigns([]);
+          setCampaignsLoaded(true);
+        }
       });
     return () => {
       cancelled = true;
     };
   }, []);
+
+  const featuredCampaign = useMemo(() => {
+    if (!campaignsLoaded) return null;
+    const featured = campaigns.find((campaign) => campaign.isFeatured);
+    return featured ? toCampaignProgress(featured) : null;
+  }, [campaigns, campaignsLoaded]);
 
   const zeffyLinks = useMemo(() => {
     const items = [
@@ -83,22 +96,7 @@ export default function Features() {
         : "mt-4 grid gap-4 lg:grid-cols-3";
 
   async function copyEmail(email: string) {
-    let copiedOk = false;
-    try {
-      await navigator.clipboard.writeText(email);
-      copiedOk = true;
-    } catch {
-      const field = document.createElement("textarea");
-      field.value = email;
-      field.setAttribute("readonly", "");
-      field.style.position = "fixed";
-      field.style.left = "-9999px";
-      document.body.appendChild(field);
-      field.select();
-      copiedOk = document.execCommand("copy");
-      field.remove();
-    }
-    if (!copiedOk) return;
+    if (!(await copyText(email))) return;
     setCopied(email);
     window.setTimeout(() => {
       setCopied((current) => (current === email ? null : current));
@@ -108,7 +106,7 @@ export default function Features() {
   return (
     <section id="donate" className="scroll-mt-24">
       <div className="mx-auto w-full max-w-7xl px-4 pb-2 pt-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
+        <div>
           <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
             For Your Scales
           </h2>
@@ -117,6 +115,16 @@ export default function Features() {
             programs, and the permanent masjid facility.
           </p>
         </div>
+
+        {featuredCampaign ? (
+          <div className="mt-6">
+            <CampaignProgressCard
+              compact
+              showMoreWays={false}
+              campaign={featuredCampaign}
+            />
+          </div>
+        ) : null}
 
         <div className="mt-8 grid gap-4 lg:grid-cols-3">
           <article className={cardClass}>
@@ -130,13 +138,9 @@ export default function Features() {
               support — with options to direct your gift to Operations or
               Property Acquisition.
             </p>
-            <button
-              type="button"
-              onClick={() => openGive("card")}
-              className={buttonClass}
-            >
+            <DonorboxButton className={buttonClass}>
               Quick Donate (Card/ACH) ⚡
-            </button>
+            </DonorboxButton>
           </article>
 
           <article className={cardClass}>
@@ -160,14 +164,12 @@ export default function Features() {
                   <p className="text-sm font-semibold text-slate-900">
                     {campaign.label}
                   </p>
-                  <a
+                  <ZeffyButton
                     href={campaign.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800"
+                    className="inline-flex shrink-0 rounded-xl bg-brand-dark px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#24282d]"
                   >
                     Give via Zeffy →
-                  </a>
+                  </ZeffyButton>
                 </li>
               ))}
             </ul>
@@ -194,7 +196,7 @@ export default function Features() {
                       <button
                         type="button"
                         onClick={() => copyEmail(account.email)}
-                        className="rounded-xl border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-bold text-slate-800 transition-all hover:bg-slate-900 hover:text-white"
+                        className="rounded-xl border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-bold text-slate-800 transition-all hover:bg-brand-dark hover:text-white"
                         aria-label={`Copy ${account.email}`}
                       >
                         {isCopied ? "Copied!" : "Copy"}
@@ -270,7 +272,7 @@ export default function Features() {
                             href={campaign.donationUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800"
+                            className="inline-flex shrink-0 rounded-xl bg-brand-dark px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#24282d]"
                           >
                             Give on {group.platform.title} →
                           </a>
@@ -284,7 +286,7 @@ export default function Features() {
           </div>
         ) : null}
 
-        <article className="mt-4 flex flex-col gap-4 rounded-3xl border border-slate-200/80 bg-white p-8 text-slate-900 shadow-sm transition-all duration-300 hover:border-slate-300 hover:shadow-xl sm:flex-row sm:items-center sm:justify-between">
+        <article className="mt-4 flex flex-col gap-4 rounded-3xl border border-brand-gold bg-white p-8 text-slate-900 shadow-sm transition-all duration-300 hover:shadow-xl sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="text-base font-bold tracking-tight text-slate-900">
               🛒 Support via Amazon Purchases
@@ -295,13 +297,14 @@ export default function Features() {
               to IMAAN.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => openGive("other")}
-            className="inline-flex shrink-0 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800"
+          <a
+            href={AMAZON_AFFILIATE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 rounded-xl bg-brand-dark px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#24282d]"
           >
             Shop on Amazon →
-          </button>
+          </a>
         </article>
       </div>
     </section>

@@ -6,8 +6,8 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import Logo from "@/public/images/logo.png";
 import MobileMenu from "./mobile-menu";
-import { useDonation } from "@/src/components/DonationModal";
 import TopBar from "@/src/components/TopBar";
+import { scrollToHomeSection } from "@/src/lib/browser";
 
 const moreLinks = [
   { href: "/prayer-times", label: "Prayer" },
@@ -29,7 +29,6 @@ export default function Header() {
   const moreRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
   const pathname = usePathname();
-  const { openGive } = useDonation();
 
   useEffect(() => {
     setMoreOpen(false);
@@ -59,23 +58,23 @@ export default function Header() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 border-b border-slate-200 bg-white/90 shadow-sm backdrop-blur-md transition-all duration-300"
         />
-        <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6">
           <Link
             href="/"
-            className="flex min-w-0 items-center gap-3 transition-all duration-200 hover:opacity-90"
+            className="flex min-w-0 items-center gap-2.5 transition-all duration-200 hover:opacity-90 sm:gap-3"
           >
             <Image
               src={Logo}
               alt=""
               priority
-              className="h-11 w-auto"
-              style={{ width: "auto", height: "2.75rem" }}
+              className="h-10 w-auto shrink-0 sm:h-11"
+              style={{ width: "auto" }}
             />
             <span className="min-w-0 leading-tight">
-              <span className="block truncate text-[18px] font-bold text-slate-900">
+              <span className="block truncate text-[16px] font-bold text-slate-900 sm:text-[18px]">
                 Imaan Masjid
               </span>
-              <span className="block text-xs font-medium text-slate-500">
+              <span className="block text-[11px] font-medium text-slate-500 sm:text-xs">
                 Melissa, TX
               </span>
             </span>
@@ -162,14 +161,16 @@ export default function Header() {
             </div>
           </nav>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => openGive()}
-              className="hidden rounded-xl bg-slate-900 px-5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-slate-800 md:inline-flex"
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <Link
+              href="/#donate"
+              onClick={(event) =>
+                scrollToHomeSection(event, "donate", pathname)
+              }
+              className="inline-flex shrink-0 whitespace-nowrap rounded-xl bg-brand-dark px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#24282d] sm:px-5 sm:text-sm"
             >
               Ways to Give
-            </button>
+            </Link>
             <MobileMenu />
           </div>
         </div>

@@ -55,7 +55,7 @@ export default function GalleryLightbox({
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/80 p-4"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-brand-dark/80 p-4"
       role="presentation"
     >
       <button
@@ -68,7 +68,7 @@ export default function GalleryLightbox({
         role="dialog"
         aria-modal="true"
         aria-label={image.title}
-        className="relative z-10 flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white text-slate-900 shadow-2xl"
+        className="relative z-10 flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-brand-gold bg-white text-slate-900 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4 px-5 py-4">
           <div className="min-w-0">
@@ -86,7 +86,7 @@ export default function GalleryLightbox({
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+            className="shrink-0 rounded-xl bg-brand-dark px-4 py-2 text-sm font-semibold text-white hover:bg-[#24282d]"
           >
             Close
           </button>

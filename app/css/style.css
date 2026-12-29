@@ -4,10 +4,10 @@
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --color-brand-dark: #0f2432;
+  --color-brand-dark: #17191c;
   --color-brand-teal: #2e6575;
   --color-brand-gold: #d4a373;
-  --color-brand-bg: #f7f9fb;
+  --color-brand-bg: #f7f7f5;
 }
 
 @layer base {

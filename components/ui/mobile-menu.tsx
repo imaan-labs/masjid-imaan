@@ -3,7 +3,6 @@
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useDonation } from "@/src/components/DonationModal";
 
 const primaryLinks = [
   { href: "/", label: "Home" },
@@ -25,7 +24,6 @@ export default function MobileMenu() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const titleId = useId();
-  const { openGive } = useDonation();
 
   useEffect(() => {
     setOpen(false);
@@ -49,7 +47,7 @@ export default function MobileMenu() {
     <div className="md:hidden">
       <button
         type="button"
-        className="inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-900 transition-all duration-200 hover:bg-[#F3EAD7]"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-900 transition-all duration-200 hover:bg-brand-gold/15"
         aria-expanded={open}
         aria-controls="mobile-drawer"
         onClick={() => setOpen((current) => !current)}
@@ -82,7 +80,7 @@ export default function MobileMenu() {
         <button
           type="button"
           aria-label="Close menu"
-          className={`absolute inset-0 bg-slate-900/40 transition-all duration-200 ${
+          className={`absolute inset-0 bg-brand-dark/50 transition-all duration-200 ${
             open ? "opacity-100" : "opacity-0"
           }`}
           onClick={() => setOpen(false)}
@@ -98,7 +96,7 @@ export default function MobileMenu() {
           <div className="flex items-center justify-between">
             <p
               id={titleId}
-              className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-800"
+              className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-teal"
             >
               Imaan Masjid
             </p>
@@ -123,7 +121,7 @@ export default function MobileMenu() {
               </li>
             ))}
           </ul>
-          <p className="mb-1 mt-5 px-3 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-800">
+          <p className="mb-1 mt-5 px-3 text-xs font-semibold uppercase tracking-[0.16em] text-brand-teal">
             More
           </p>
           <ul className="space-y-1">
@@ -139,16 +137,6 @@ export default function MobileMenu() {
               </li>
             ))}
           </ul>
-          <button
-            type="button"
-            className="mt-6 rounded-xl bg-brand-teal px-4 py-3 text-center text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-brand-dark"
-            onClick={() => {
-              setOpen(false);
-              openGive();
-            }}
-          >
-            Ways to Give
-          </button>
         </nav>
       </div>
     </div>

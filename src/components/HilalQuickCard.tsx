@@ -74,7 +74,7 @@ export default function HilalQuickCard() {
   return (
     <section
       aria-label="Tonight's Hilāl"
-      className="rounded-3xl border border-slate-800 bg-slate-950/95 p-5 text-white shadow-2xl backdrop-blur-xl"
+      className="rounded-3xl border border-brand-gold bg-brand-dark p-5 text-white shadow-2xl backdrop-blur-xl"
     >
       <div className="flex items-start gap-4">
         <div className="flex shrink-0 flex-col items-center">
