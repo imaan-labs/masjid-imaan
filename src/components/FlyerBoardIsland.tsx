@@ -270,7 +270,7 @@ export default function FlyerBoardIsland({
           <div className="relative z-20 mt-auto flex shrink-0 flex-col justify-end border-t border-slate-200/80 pt-4">
             <a
               href="/bulletin"
-              className="relative z-20 inline-flex w-fit pointer-events-auto rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800"
+              className="relative z-20 inline-flex w-fit pointer-events-auto rounded-xl bg-brand-dark px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#24282d]"
             >
               Browse Full Bulletin Board →
             </a>
@@ -453,7 +453,7 @@ function FlyerLightbox({
       onClick={onClose}
     >
       <div
-        className="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-brand-dark shadow-2xl"
+        className="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-brand-gold bg-brand-dark shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 border-b border-white/10 px-4 py-3 text-white">
@@ -469,7 +469,7 @@ function FlyerLightbox({
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="rounded-full bg-brand-teal px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-gold hover:text-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+            className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-sm font-semibold text-white transition hover:border-brand-gold hover:bg-brand-gold hover:text-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
           >
             Close
           </button>
@@ -477,7 +477,7 @@ function FlyerLightbox({
 
         <div
           ref={stageRef}
-          className="relative flex min-h-[62vh] flex-1 touch-none items-center justify-center overflow-hidden bg-[#14110E]"
+          className="relative flex min-h-[62vh] flex-1 touch-none items-center justify-center overflow-hidden bg-[#101214]"
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -496,7 +496,7 @@ function FlyerLightbox({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-4 py-3">
-          <p className="text-sm text-[#E7D7B8]">
+          <p className="text-sm text-slate-300">
             Pinch, scroll, or use the buttons to zoom.{" "}
             {Math.round(view.scale * 100)}%
           </p>
@@ -529,7 +529,7 @@ function FlyerLightbox({
             <button
               type="button"
               onClick={() => updateScale(view.scale * 1.25)}
-              className="rounded-full bg-brand-teal px-3 py-1.5 text-sm font-semibold text-white"
+              className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-sm font-semibold text-white transition hover:border-brand-gold hover:bg-brand-gold hover:text-brand-dark"
               aria-label="Zoom in"
             >
               +

@@ -322,8 +322,8 @@ export default function PrayerTimes({
       id="prayer-times"
       className={
         compact
-          ? "scroll-mt-24 rounded-3xl border border-brand-gold bg-slate-950/95 p-6 text-white shadow-2xl backdrop-blur-xl"
-          : "mx-4 my-2 max-w-5xl scroll-mt-24 rounded-3xl border border-brand-gold bg-slate-950/95 p-3 text-white shadow-2xl backdrop-blur-xl sm:mx-auto sm:my-8 sm:p-10"
+          ? "scroll-mt-24 rounded-3xl border border-brand-gold bg-brand-dark p-6 text-white shadow-2xl backdrop-blur-xl"
+          : "mx-4 my-2 max-w-5xl scroll-mt-24 rounded-3xl border border-brand-gold bg-brand-dark p-3 text-white shadow-2xl backdrop-blur-xl sm:mx-auto sm:my-8 sm:p-10"
       }
     >
       <div className="mx-auto max-w-5xl">
@@ -363,7 +363,7 @@ export default function PrayerTimes({
             return (
               <div
                 key={row.name}
-                className={`my-0 grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.1fr)_minmax(0,0.9fr)] items-center border-b border-slate-800/80 px-2.5 py-1.5 transition-colors duration-200 ${active ? "rounded-lg bg-slate-800/70" : ""}`}
+                className={`my-0 grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.1fr)_minmax(0,0.9fr)] items-center border-b border-white/10 px-2.5 py-1.5 transition-colors duration-200 ${active ? "rounded-lg bg-white/[0.14]" : ""}`}
                 role="row"
               >
                 <span
@@ -505,8 +505,8 @@ export default function PrayerTimes({
               return (
                 <div
                   key={shift.shift}
-                  className={`rounded-2xl border border-slate-800/80 p-4 transition-colors duration-200 ${
-                    active ? "bg-slate-800/70" : "bg-slate-900/80"
+                  className={`rounded-2xl border border-white/10 p-4 transition-colors duration-200 ${
+                    active ? "bg-white/[0.14]" : "bg-white/[0.04]"
                   }`}
                 >
                   <span
@@ -531,7 +531,7 @@ export default function PrayerTimes({
           {taraweehDisplay.time.trim() ? (
             <div
               id="taraweeh"
-              className={`rounded-2xl border border-slate-800/80 bg-slate-900/80 p-4 ${compact ? "mt-2" : "mt-4"}`}
+              className={`rounded-2xl border border-white/10 bg-white/[0.04] p-4 ${compact ? "mt-2" : "mt-4"}`}
             >
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <div className="flex items-baseline gap-2.5">
@@ -577,7 +577,7 @@ function PrayerCard({
     <div
       className={`rounded-2xl border p-4 text-center transition-all duration-200 ${
         active
-          ? "border-white/20 bg-slate-800/70"
+          ? "border-white/25 bg-white/[0.14]"
           : "border-white/10 bg-white/5 hover:border-brand-gold/60"
       }`}
     >

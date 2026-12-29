@@ -8,7 +8,9 @@ const DISMISS_KEY = "ramadan-season-banner-dismissed";
 
 export default function RamadanSeasonBanner() {
   const router = useRouter();
-  const [season, setSeason] = useState<ReturnType<typeof isRamadanSeasonActive> | null>(null);
+  const [season, setSeason] = useState<ReturnType<
+    typeof isRamadanSeasonActive
+  > | null>(null);
   const [dismissed, setDismissed] = useState(true);
 
   useEffect(() => {
@@ -24,7 +26,7 @@ export default function RamadanSeasonBanner() {
       : "🌙 Ramadan Mubarak! View today's Suhoor, Iftar & Ramadan Timetable →";
 
   return (
-    <div className="border-b border-[#D4A373]/30 bg-[#0F2432] text-white print:hidden">
+    <div className="border-b border-brand-gold/30 bg-brand-dark text-white print:hidden">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 sm:px-6">
         <button
           type="button"

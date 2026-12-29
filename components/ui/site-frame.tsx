@@ -61,7 +61,7 @@ export default function SiteFrame({ children }: { children: React.ReactNode }) {
   return (
     <ZeffyPopupRoot>
       <DonorboxPopupRoot>
-        <div className="flex min-h-screen w-full min-w-0 flex-col overflow-x-clip bg-gradient-to-b from-slate-100/80 via-white to-slate-50 pb-16 text-slate-900 md:pb-0">
+        <div className="flex min-h-screen w-full min-w-0 flex-col overflow-x-clip bg-brand-bg pb-16 text-slate-900 md:pb-0">
           <Header />
           <RamadanSeasonBanner />
           <div className="flex-1">{children}</div>

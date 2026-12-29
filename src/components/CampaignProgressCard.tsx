@@ -156,7 +156,7 @@ export default function CampaignProgressCard({
           {isZeffy ? (
             <ZeffyButton
               href={donationUrl}
-              className={`inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-slate-800 ${
+              className={`inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-brand-dark px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#24282d] ${
                 compact
                   ? "w-full sm:w-auto"
                   : "sm:flex-1 lg:flex-none xl:flex-1"
@@ -169,7 +169,7 @@ export default function CampaignProgressCard({
               href={donationUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-slate-800 ${
+              className={`inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-brand-dark px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#24282d] ${
                 compact
                   ? "w-full sm:w-auto"
                   : "sm:flex-1 lg:flex-none xl:flex-1"

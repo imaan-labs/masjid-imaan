@@ -55,7 +55,7 @@ export default function GalleryLightbox({
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/80 p-4"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-brand-dark/80 p-4"
       role="presentation"
     >
       <button
@@ -86,7 +86,7 @@ export default function GalleryLightbox({
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+            className="shrink-0 rounded-xl bg-brand-dark px-4 py-2 text-sm font-semibold text-white hover:bg-[#24282d]"
           >
             Close
           </button>

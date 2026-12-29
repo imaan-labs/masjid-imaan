@@ -459,7 +459,7 @@ function QrTile({
       type: "svg",
       margin: 1,
       errorCorrectionLevel: "H",
-      color: { dark: "#0F2432", light: "#FFFFFF" },
+      color: { dark: "#17191C", light: "#FFFFFF" },
     })
       .then((svg) => {
         if (!cancelled) setMarkup(svg);
@@ -965,7 +965,7 @@ export default function KioskDisplay() {
               return (
                 <div
                   key={row.name}
-                  className={`my-0 grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,0.9fr)] items-center border-b border-slate-800/80 px-2.5 py-[clamp(0.2rem,0.55vh,0.5rem)] ${active ? "rounded-lg bg-slate-800/70" : ""}`}
+                  className={`my-0 grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,0.9fr)] items-center border-b border-white/10 px-2.5 py-[clamp(0.2rem,0.55vh,0.5rem)] ${active ? "rounded-lg bg-white/[0.14]" : ""}`}
                 >
                   <span
                     className={`text-[clamp(0.875rem,1.05vw,1.15rem)] font-bold ${active ? "text-[#D4A373]" : "text-white"}`}
@@ -994,8 +994,8 @@ export default function KioskDisplay() {
                 return (
                   <div
                     key={shift.shift}
-                    className={`flex items-center justify-between gap-3 rounded-2xl border border-slate-800/80 px-3 py-[clamp(0.25rem,0.55vh,0.5rem)] transition-colors duration-200 ${
-                      active ? "bg-slate-800/70" : "bg-slate-900/80"
+                    className={`flex items-center justify-between gap-3 rounded-2xl border border-white/10 px-3 py-[clamp(0.25rem,0.55vh,0.5rem)] transition-colors duration-200 ${
+                      active ? "bg-white/[0.14]" : "bg-white/[0.04]"
                     }`}
                   >
                     <p
@@ -1015,7 +1015,7 @@ export default function KioskDisplay() {
                 );
               })}
               {board?.taraweeh ? (
-                <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-800/80 bg-slate-900/80 px-3 py-[clamp(0.25rem,0.55vh,0.5rem)]">
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-[clamp(0.25rem,0.55vh,0.5rem)]">
                   <p className="whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-[#D4A373]">
                     Taraweeh
                   </p>

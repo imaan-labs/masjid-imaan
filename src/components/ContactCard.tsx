@@ -13,7 +13,7 @@ const cardClass =
 const badgeClass =
   "w-fit rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-bold text-slate-800";
 const buttonClass =
-  "inline-flex w-fit items-center rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800";
+  "inline-flex w-fit items-center rounded-xl bg-brand-dark px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#24282d]";
 
 export default function ContactCard() {
   const [copied, setCopied] = useState(false);
@@ -58,7 +58,7 @@ export default function ContactCard() {
               <button
                 type="button"
                 onClick={copyEmail}
-                className="rounded-xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-800 transition-all hover:bg-slate-900 hover:text-white"
+                className="rounded-xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-800 transition-all hover:bg-brand-dark hover:text-white"
                 aria-label={`Copy ${CONTACT_EMAIL}`}
               >
                 {copied ? "Copied!" : "Copy"}

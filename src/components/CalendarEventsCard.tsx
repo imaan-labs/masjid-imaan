@@ -17,7 +17,7 @@ type EventsSnapshot = {
 
 function badgeClass(kind: MarkKind) {
   if (kind === "white-day") return "bg-amber-100 text-amber-900";
-  if (kind === "prohibited") return "bg-slate-900 text-amber-200";
+  if (kind === "prohibited") return "bg-brand-dark text-amber-200";
   return "bg-brand-teal text-white";
 }
 
@@ -49,7 +49,7 @@ export default function CalendarEventsCard() {
         </div>
         <Link
           href="/calendar"
-          className="inline-flex shrink-0 rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-slate-800"
+          className="inline-flex shrink-0 rounded-xl bg-brand-dark px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#24282d]"
         >
           Full Hilāl Calendar →
         </Link>

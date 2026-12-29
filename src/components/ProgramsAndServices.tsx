@@ -106,7 +106,7 @@ export default function ProgramsAndServices() {
                 {program.action ? (
                   <Link
                     href={program.action.href}
-                    className="mt-5 inline-flex w-fit rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800"
+                    className="mt-5 inline-flex w-fit rounded-xl bg-brand-dark px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#24282d]"
                   >
                     {program.action.label}
                   </Link>
@@ -134,14 +134,14 @@ export default function ProgramsAndServices() {
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-4 inline-flex w-fit rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800"
+                    className="mt-4 inline-flex w-fit rounded-xl bg-brand-dark px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#24282d]"
                   >
                     {item.action}
                   </a>
                 ) : (
                   <Link
                     href={item.href}
-                    className="mt-4 inline-flex w-fit rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800"
+                    className="mt-4 inline-flex w-fit rounded-xl bg-brand-dark px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#24282d]"
                   >
                     {item.action}
                   </Link>

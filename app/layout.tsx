@@ -34,7 +34,7 @@ export default function RootLayout({
       lang="en"
       className={`${jakarta.variable} ${inter.variable} w-full overflow-x-clip`}
     >
-      <body className="w-full overflow-x-clip bg-gradient-to-b from-slate-100/80 via-white to-slate-50 font-sans text-slate-900 antialiased">
+      <body className="w-full overflow-x-clip bg-brand-bg font-sans text-slate-900 antialiased">
         <Script src={ZEFFY_SCRIPT_SRC} strategy="afterInteractive" />
         <SiteFrame>{children}</SiteFrame>
       </body>
